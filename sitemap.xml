@@ -26,7 +26,7 @@
 	</url>
 	<url>
 		<loc>https://fourcornersgames.ca/cookies.html</loc>
-		<lastmod>2026-11-09</lastmod>
+		<lastmod>2026-12-05</lastmod>
 		<xhtml:link rel="alternate" hreflang="fr" href="https://fourcornersgames.ca/fr/temoins.html"/>
 		<xhtml:link rel="alternate" hreflang="en" href="https://fourcornersgames.ca/cookies.html"/>
 	</url>
@@ -91,8 +91,14 @@
 		<xhtml:link rel="alternate" hreflang="en" href="https://fourcornersgames.ca/refunds.html"/>
 	</url>
 	<url>
+		<loc>https://fourcornersgames.ca/fr/soutien.html</loc>
+		<lastmod>2026-12-05</lastmod>
+		<xhtml:link rel="alternate" hreflang="fr" href="https://fourcornersgames.ca/fr/soutien.html"/>
+		<xhtml:link rel="alternate" hreflang="en" href="https://fourcornersgames.ca/support.html"/>
+	</url>
+	<url>
 		<loc>https://fourcornersgames.ca/fr/temoins.html</loc>
-		<lastmod>2026-11-09</lastmod>
+		<lastmod>2026-12-05</lastmod>
 		<xhtml:link rel="alternate" hreflang="fr" href="https://fourcornersgames.ca/fr/temoins.html"/>
 		<xhtml:link rel="alternate" hreflang="en" href="https://fourcornersgames.ca/cookies.html"/>
 	</url>
@@ -155,6 +161,12 @@
 		<lastmod>2026-11-16</lastmod>
 		<xhtml:link rel="alternate" hreflang="fr" href="https://fourcornersgames.ca/fr/remboursements.html"/>
 		<xhtml:link rel="alternate" hreflang="en" href="https://fourcornersgames.ca/refunds.html"/>
+	</url>
+	<url>
+		<loc>https://fourcornersgames.ca/support.html</loc>
+		<lastmod>2026-12-05</lastmod>
+		<xhtml:link rel="alternate" hreflang="fr" href="https://fourcornersgames.ca/fr/soutien.html"/>
+		<xhtml:link rel="alternate" hreflang="en" href="https://fourcornersgames.ca/support.html"/>
 	</url>
 	<url>
 		<loc>https://fourcornersgames.ca/yarntoss/delete-account.html</loc>
