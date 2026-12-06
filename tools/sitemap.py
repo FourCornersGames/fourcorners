@@ -43,8 +43,10 @@ def main() -> None:
     entries = []
     for path in sorted(ROOT.rglob("*.html")):
         rel = path.relative_to(ROOT).as_posix()
-        if rel.startswith(("dev/", ".git/", "node_modules/")) or rel == "404.html":
+        if rel.startswith(("dev/", "brand/", "node_modules/")) or rel == "404.html":
             continue
+        if any(part.startswith(".") for part in rel.split("/")):
+            continue  # hidden folders such as .git, .claude, .local
         html = path.read_text(encoding="utf-8")
         if re.search(r'<meta name="robots" content="[^"]*noindex', html):
             continue
