@@ -22,6 +22,7 @@ export const APPS = {
 	pocketquest: 'ca.fourcornersgames.idleadventure', // Pocket Quest (was IdleAdventure)
 	whiskers: 'ca.fourcornersgames.catcafe',          // Whiskers Cafe (was Bakery / CatCafe)
 	yarntoss: 'ca.fourcornersgames.yarntoss',
+	loaflogic: 'ca.fourcornersgames.ififits',       // Loaf Logic (was If I Fits)
 };
 
 const API = 'https://androidpublisher.googleapis.com/androidpublisher/v3/applications';

@@ -18,11 +18,12 @@ projects:
 | Whiskers Cafe | `Bakery` | `ca.fourcornersgames.catcafe` |
 | Pocket Quest | `IdleAdventure` | `ca.fourcornersgames.idleadventure` |
 | Dragon's Hoard TD | `Dragons-Hoard-TD` | not set yet |
+| Loaf Logic | `IfIFits` | `ca.fourcornersgames.ififits` |
 | Studio website + shared tooling | `fourcorners` | - |
 
 All repos are on github.com/FourCornersGames (moved from jaylapse on
-2026-11-09). Google Play Console tooling for all three
-apps is `node tools/play.mjs` in the `fourcorners` repo; each person keeps the
+2026-11-09). Google Play Console tooling for all the
+apps (YarnToss, Whiskers Cafe, Pocket Quest, Loaf Logic) is `node tools/play.mjs` in the `fourcorners` repo; each person keeps the
 service account key outside the repos (`PLAY_SA_KEY`), and it is never
 committed. When a studio-wide fact here changes (a new or renamed game, repo or
 package), update this section in all four repos.
