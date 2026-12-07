@@ -16,7 +16,7 @@ import { readFileSync } from 'node:fs';
 import { createSign } from 'node:crypto';
 
 const KEY_PATH = process.env.PLAY_SA_KEY
-	|| 'C:/Users/James/Documents/Personal/FourCorners/Secrets/catcafe-97a16-421e12cbf7a9.json';
+	|| 'C:/Users/James/Documents/Personal/FourCorners/Secrets/PLAY_SERVICE_ACCOUNT_JSON.json';
 
 export const APPS = {
 	pocketquest: 'ca.fourcornersgames.idleadventure', // Pocket Quest (was IdleAdventure)
