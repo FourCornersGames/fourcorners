@@ -27,9 +27,11 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/lato-semibold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css?v=2026-12-06b">
+<link rel="stylesheet" href="/assets/home.css?v=2026-12-06c">
 <script src="/assets/site.js" defer></script>
+<script src="/assets/home.js?v=2026-12-06c" defer></script>
 </head>
-<body>
+<body class="home">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="bar">
 	<a class="brand" href="/"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><path d="M8 34V14a6 6 0 0 1 6-6H34"/><path d="M66 8H86a6 6 0 0 1 6 6V34"/><path class="accent" d="M92 66V86a6 6 0 0 1-6 6H66"/><path d="M34 92H14a6 6 0 0 1-6-6V66"/></svg><span>Four Corners Games</span></a>
@@ -42,74 +44,74 @@
 	</nav>
 </div></header>
 <main id="main">
-<section class="hero-bg"><div class="wrap wide"><div class="hero">
-	<p class="eyebrow">Independent game studio · Quebec, Canada</p>
-	<div class="framed"><span class="c tl"></span><span class="c tr"></span><span class="c bl"></span><span class="c br"></span><h1>The Intersection of Gaming</h1></div>
-	<p class="lead">Four Corners Games is James and William: two friends in Quebec making cozy games for your phone, in English and French.</p>
-	<div class="actions">
-		<a class="btn lg" href="#games">See our games <span class="arrow" aria-hidden="true">↓</span></a>
-		<a class="btn ghost lg" href="#contact">Get in touch</a>
-	</div>
-</div></div></section>
-
-<div class="wrap wide">
-<section class="sec" id="new">
-	<div class="spotlight g-ififits reveal">
-		<div class="spot-copy">
-			<p class="eyebrow">New</p>
-			<h2>Loaf Logic</h2>
-			<span class="pill wip">In production</span>
-			<p class="lead">Fit the cats into the box: a cozy cat block puzzle.</p>
-			<div class="actions"><a class="btn game lg" href="/ififits/">Meet Loaf Logic <span class="arrow" aria-hidden="true">→</span></a></div>
-		</div>
-		<div class="spot-art"><img src="/assets/loaflogic/spotlight-1600.webp" srcset="/assets/loaflogic/spotlight-800.webp 800w, /assets/loaflogic/spotlight-1600.webp 1600w" sizes="(max-width: 900px) 94vw, 50vw" width="1600" height="900" alt="" fetchpriority="high" decoding="async"></div>
-	</div>
+<section class="hero-bold" id="top">
+ <div class="collage" aria-hidden="true">
+  <div class="row r1"><div class="track"><img src="/assets/loaflogic/spotlight-800.webp" width="800" height="450" alt="" loading="eager" decoding="async"><img src="/yarntoss/img/feature.webp" width="1024" height="500" alt="" loading="eager" decoding="async"><img src="/catcafe/img/feature.webp?v=4" width="1024" height="500" alt="" loading="eager" decoding="async"><img src="/assets/loaflogic/spotlight-800.webp" width="800" height="450" alt="" loading="lazy" decoding="async"><img src="/yarntoss/img/feature.webp" width="1024" height="500" alt="" loading="lazy" decoding="async"><img src="/catcafe/img/feature.webp?v=4" width="1024" height="500" alt="" loading="lazy" decoding="async"></div></div>
+  <div class="row r2"><div class="track"><img src="/yarntoss/img/shot-yard.webp" width="540" height="960" alt="" loading="eager" decoding="async"><img src="/assets/loaflogic/shots/play.webp" width="540" height="896" alt="" loading="eager" decoding="async"><img src="/catcafe/img/shot-shop.webp" width="1280" height="720" alt="" loading="eager" decoding="async"><img src="/yarntoss/img/shot-boss.webp" width="540" height="960" alt="" loading="eager" decoding="async"><img src="/assets/loaflogic/shots/win.webp" width="540" height="896" alt="" loading="lazy" decoding="async"><img src="/catcafe/img/shot-lounge.webp" width="1280" height="720" alt="" loading="lazy" decoding="async"><img src="/yarntoss/img/shot-yard.webp" width="540" height="960" alt="" loading="lazy" decoding="async"><img src="/assets/loaflogic/shots/play.webp" width="540" height="896" alt="" loading="lazy" decoding="async"><img src="/catcafe/img/shot-shop.webp" width="1280" height="720" alt="" loading="lazy" decoding="async"><img src="/yarntoss/img/shot-boss.webp" width="540" height="960" alt="" loading="lazy" decoding="async"><img src="/assets/loaflogic/shots/win.webp" width="540" height="896" alt="" loading="lazy" decoding="async"><img src="/catcafe/img/shot-lounge.webp" width="1280" height="720" alt="" loading="lazy" decoding="async"></div></div>
+  <div class="row r3"><div class="track"><img src="/catcafe/img/feature.webp?v=4" width="1024" height="500" alt="" loading="eager" decoding="async"><img src="/assets/loaflogic/spotlight-800.webp" width="800" height="450" alt="" loading="eager" decoding="async"><img src="/yarntoss/img/feature.webp" width="1024" height="500" alt="" loading="eager" decoding="async"><img src="/catcafe/img/feature.webp?v=4" width="1024" height="500" alt="" loading="lazy" decoding="async"><img src="/assets/loaflogic/spotlight-800.webp" width="800" height="450" alt="" loading="lazy" decoding="async"><img src="/yarntoss/img/feature.webp" width="1024" height="500" alt="" loading="lazy" decoding="async"></div></div>
+ </div>
+ <div class="shade"></div>
+ <div class="hero-in" data-par="-0.25">
+  <p class="eyebrow">Independent game studio · Quebec, Canada</p>
+  <div class="framed"><span class="c tl"></span><span class="c tr"></span><span class="c bl"></span><span class="c br"></span><h1>The Intersection<br>of Gaming</h1></div>
+  <p class="lead">Four Corners Games is James and William: two friends in Quebec making cozy games for your phone, in English and French.</p>
+  <div class="actions"><a class="btn lg" href="#loaf">See our games <span class="arrow" aria-hidden="true">↓</span></a><a class="btn ghost lg" href="#contact">Get in touch</a></div>
+ </div>
+ <div class="scrollcue" aria-hidden="true">Scroll</div>
+</section>
+<div id="games">
+<section class="hstage s-loaf" id="loaf">
+ <div class="glow"></div>
+ <div class="copy reveal" data-par="0.12">
+  <p class="eyebrow">01 · New</p>
+  <h2 class="hlogo-h"><img class="hlogo" src="/assets/loaflogic/logo.webp" width="1000" height="417" alt="Loaf Logic" loading="lazy" decoding="async"></h2>
+  <span class="pill wip">In production</span>
+  <p class="pitch">The cats are the pieces. Pack the box at your own pace, with no timer and a Daily Puzzle.</p>
+  <div class="actions"><a class="btn game" href="/ififits/">Meet Loaf Logic <span aria-hidden="true">→</span></a></div>
+ </div>
+ <div class="art"><div class="main tilt crop" data-par="-0.1"><img src="/assets/loaflogic/spotlight-1600.webp" width="1600" height="900" alt="" loading="lazy" decoding="async"></div>
+  <img class="shot a" src="/assets/loaflogic/shots/play.webp" width="540" height="896" alt="" loading="lazy" decoding="async" data-par="-0.28"><img class="shot b" src="/assets/loaflogic/shots/win.webp" width="540" height="896" alt="" loading="lazy" decoding="async" data-par="-0.4"></div>
 </section>
 
-<section class="sec" id="available">
-	<div class="spotlight g-yarntoss flip reveal">
-		<div class="spot-copy">
-			<p class="eyebrow">Available now</p>
-			<h2>YarnToss</h2>
-			<span class="pill live">Out now on Google Play and the App Store</span>
-			<p class="lead">Granny’s house is full of cats. Toss your yarn and defend every room.</p>
-			<div class="stores"><a class="store" href="https://play.google.com/store/apps/details?id=ca.fourcornersgames.yarntoss"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 2.5v19l10-9.5zM15.5 10.5l3-3L6 .8zM15.5 13.5L6 23.2l12.5-6.7zM19.8 9l-3.2 3 3.2 3 3.2-1.8c.9-.5.9-1.9 0-2.4z"/></svg><span><small>Get it on</small><b>Google Play</b></span></a>
-		<a class="store" href="https://apps.apple.com/ca/app/yarntoss/id6834240456"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg><span><small>Download on the</small><b>App Store</b></span></a>
-		</div>
-			<div class="actions"><a class="btn ghost-dark lg" href="/yarntoss/">Meet YarnToss <span class="arrow" aria-hidden="true">→</span></a></div>
-		</div>
-		<div class="spot-art"><img src="/yarntoss/img/feature.webp" width="1024" height="500" alt="" loading="lazy" decoding="async"></div>
-	</div>
+<section class="hstage s-yarn flip" id="yarntoss">
+ <div class="glow"></div>
+ <div class="copy reveal" data-par="0.12">
+  <p class="eyebrow">02 · Available now</p>
+  <h2>YarnToss</h2>
+  <span class="pill live">Out now on Google Play and the App Store</span>
+  <p class="pitch">Granny’s house is overrun by cats. Aim your yarn, hold every room and face the boss at the end of each one.</p>
+  <div class="stores"><a class="store" href="https://play.google.com/store/apps/details?id=ca.fourcornersgames.yarntoss"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 2.5v19l10-9.5zM15.5 10.5l3-3L6 .8zM15.5 13.5L6 23.2l12.5-6.7zM19.8 9l-3.2 3 3.2 3 3.2-1.8c.9-.5.9-1.9 0-2.4z"/></svg><span><small>Get it on</small><b>Google Play</b></span></a><a class="store" href="https://apps.apple.com/ca/app/yarntoss/id6834240456"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg><span><small>Download on the</small><b>App Store</b></span></a></div>
+  <div class="actions"><a class="btn game" href="/yarntoss/">Meet YarnToss <span aria-hidden="true">→</span></a></div>
+ </div>
+ <div class="art"><img class="main tilt" src="/yarntoss/img/feature.webp" width="1024" height="500" alt="" loading="lazy" decoding="async" data-par="-0.1"><img class="shot a" src="/yarntoss/img/shot-yard.webp" width="540" height="960" alt="" loading="lazy" decoding="async" data-par="-0.28"></div>
 </section>
 
-<section class="sec rail-wrap" id="games">
-	<div class="sec-head"><div><h2>Our games</h2><p>Swipe, tap, play.</p></div><div class="rail-nav"><button class="rail-btn" data-dir="-1" type="button" aria-label="Previous games">←</button><button class="rail-btn" data-dir="1" type="button" aria-label="Next games">→</button></div></div>
-	<ul class="rail">
-	<li class="poster g-yarntoss"><a class="poster-link" href="/yarntoss/"><div class="poster-art"><img src="/yarntoss/img/feature.webp" width="1024" height="500" alt="" loading="lazy" decoding="async"></div><div class="poster-body"><img class="icon" src="/yarntoss/img/icon.webp" width="64" height="64" alt="" loading="lazy" decoding="async"><h3>YarnToss</h3><p>Granny’s house is full of cats. Toss your yarn and defend every room.</p><span class="pill live">Out now on Google Play and the App Store</span></div><span class="go" aria-hidden="true">→</span></a></li>
-	<li class="poster g-catcafe"><a class="poster-link" href="/catcafe/"><div class="poster-art"><img src="/catcafe/img/feature.webp?v=4" width="1024" height="500" alt="" loading="lazy" decoding="async"></div><div class="poster-body"><img class="icon" src="/catcafe/img/icon.webp?v=2" width="64" height="64" alt="" loading="lazy" decoding="async"><h3>Whiskers Cafe</h3><p>A cozy cat bakery that never closes: bake, brew and watch it grow.</p><span class="pill wip">In production</span></div><span class="go" aria-hidden="true">→</span></a></li>
-	<li class="poster g-ififits"><a class="poster-link" href="/ififits/"><div class="poster-art"><img src="/assets/loaflogic/spotlight-800.webp" width="1024" height="500" alt="" loading="lazy" decoding="async"></div><div class="poster-body"><img class="icon" src="/assets/loaflogic/icon-512.webp" width="64" height="64" alt="" loading="lazy" decoding="async"><h3>Loaf Logic</h3><p>Fit the cats into the box: a cozy cat block puzzle.</p><span class="pill wip">In production</span></div><span class="go" aria-hidden="true">→</span></a></li>
-	</ul>
+<section class="hstage s-cafe" id="catcafe">
+ <div class="glow"></div>
+ <div class="copy reveal" data-par="0.12">
+  <p class="eyebrow">03 · In the oven</p>
+  <h2>Whiskers Cafe</h2>
+  <span class="pill wip">In production</span>
+  <p class="pitch">Run a cozy bakery in a village full of cats. Bake, brew and hire helpers, and it keeps growing while you’re away.</p>
+  <div class="actions"><a class="btn game" href="/catcafe/">Meet Whiskers Cafe <span aria-hidden="true">→</span></a></div>
+ </div>
+ <div class="art"><img class="main tilt" src="/catcafe/img/feature.webp?v=4" width="1024" height="500" alt="" loading="lazy" decoding="async" data-par="-0.1"><img class="shot a" src="/catcafe/img/shot-shop.webp" width="1280" height="720" alt="" loading="lazy" decoding="async" data-par="-0.28"><img class="shot b" src="/catcafe/img/shot-lounge.webp" width="1280" height="720" alt="" loading="lazy" decoding="async" data-par="-0.4"></div>
 </section>
+</div>
 
-<section class="sec">
-	<div class="more reveal"><p class="eyebrow">More from the studio</p><ul class="more-list"><li><a class="more-item g-idleadventure" href="/idleadventure/"><img src="/idleadventure/img/icon.webp" width="40" height="40" alt="" loading="lazy" decoding="async"><span><b>Pocket Quest</b><small>A fantasy idle RPG: your hero hunts and levels up, even while you’re away.</small></span><span class="pill plain">In production</span></a></li></ul></div>
+<section class="quiet reveal"><img src="/idleadventure/img/icon.webp" width="44" height="44" alt="" loading="lazy" decoding="async"><p><b>Pocket Quest</b> · a fantasy idle RPG, in production. <a href="/idleadventure/">Learn more →</a></p></section>
+<div class="dark-band">
+<section class="hvalues" id="about">
+ <h2 class="reveal">How we make games</h2>
+ <div class="vrow"><div class="hvalue reveal"><h3>Two languages</h3><p>Every game launches in English and French.</p></div><div class="hvalue reveal"><h3>Your data</h3><p>We collect only what a game needs, and we explain it in plain language.</p></div><div class="hvalue reveal"><h3>A quiet website</h3><p>No cookies and no tracking here. Nothing loads from other companies.</p></div></div>
 </section>
-
-<section class="sec" id="about">
-	<div class="sec-head"><h2>How we make games</h2></div>
-	<div class="values reveal"><div class="value"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span><h3>Two languages</h3><p>Every game launches in English and French.</p></div><div class="value"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><h3>Your data</h3><p>We collect only what a game needs, and we explain it in plain language.</p></div><div class="value"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></span><h3>A quiet website</h3><p>No cookies and no tracking here. Nothing loads from other companies.</p></div></div>
+<section class="hstory reveal">
+ <div><p class="eyebrow">About the studio</p><p class="hbig">We make the games we want to play: easy to pick up and full of personality.</p><p>The studio is named after the Four Corners, the intersection between our childhood homes.</p></div>
+ <p class="hbig hbracket">Two friends. One intersection. Every game in two languages.</p>
 </section>
-
-<section class="sec">
-	<div class="story reveal"><div><p class="eyebrow">About the studio</p><p class="big">We make the games we want to play: easy to pick up and full of personality.</p><p>The studio is named after the Four Corners, the intersection between our childhood homes.</p></div><div class="bracketed"><p class="big" style="margin:0">Two friends. One intersection. Every game in two languages.</p></div></div>
-</section>
-
-<section class="sec" id="contact">
-	<div class="contact-card">
-		<div><h2>Say hello.</h2><p>Bug reports, feedback, purchase questions or privacy requests: we read every message. Or come hang out with us and other players on Discord.</p></div>
-		<div class="actions" style="margin-top:0"><a class="btn" href="mailto:support@fourcornersgames.ca">support@fourcornersgames.ca</a><a class="btn discord" href="https://discord.gg/KUQCcVvUfH"><svg viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M433.7 91a416.5 416.5 0 0 0-105.6-33.2c-4.6 8.2-9.9 19.3-13.5 28.1c-39.4-5.9-78.4-5.9-117.1 0c-3.7-8.8-9.1-19.9-13.7-28.1c-37.1 6.4-72.6 17.7-105.7 33.3c-66.8 101-85 199.5-75.9 296.6c44.3 33.1 87.3 53.2 129.6 66.4c10.4-14.4 19.7-29.6 27.7-45.7c-15.3-5.8-29.9-13-43.7-21.3c3.7-2.7 7.2-5.6 10.7-8.5c84.2 39.4 175.8 39.4 259 0c3.5 2.9 7.1 5.8 10.7 8.5c-13.9 8.3-28.5 15.5-43.8 21.3c8 16 17.3 31.3 27.7 45.7c42.3-13.2 85.3-33.3 129.6-66.4c10.8-112.5-18-210.1-76-296.7M170.9 328c-25.3 0-46-23.6-46-52.4s20.3-52.4 46-52.4s46.5 23.6 46 52.4c.1 28.8-20.2 52.4-46 52.4m170.2 0c-25.3 0-46-23.6-46-52.4s20.3-52.4 46-52.4s46.5 23.6 46 52.4c0 28.8-20.3 52.4-46 52.4"/></svg>Join us on Discord</a></div>
-		<svg class="deco" viewBox="0 0 100 100" aria-hidden="true"><path d="M92 66V86a6 6 0 0 1-6 6H66" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round"/></svg>
-	</div>
+<section class="hcontact reveal" id="contact">
+ <div><h2>Say hello.</h2><p>Bug reports, feedback, purchase questions or privacy requests: we read every message. Or come hang out with us and other players on Discord.</p></div>
+ <div class="actions"><a class="btn" href="mailto:support@fourcornersgames.ca">support@fourcornersgames.ca</a><a class="btn discord" href="https://discord.gg/KUQCcVvUfH"><svg viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M433.7 91a416.5 416.5 0 0 0-105.6-33.2c-4.6 8.2-9.9 19.3-13.5 28.1c-39.4-5.9-78.4-5.9-117.1 0c-3.7-8.8-9.1-19.9-13.7-28.1c-37.1 6.4-72.6 17.7-105.7 33.3c-66.8 101-85 199.5-75.9 296.6c44.3 33.1 87.3 53.2 129.6 66.4c10.4-14.4 19.7-29.6 27.7-45.7c-15.3-5.8-29.9-13-43.7-21.3c3.7-2.7 7.2-5.6 10.7-8.5c84.2 39.4 175.8 39.4 259 0c3.5 2.9 7.1 5.8 10.7 8.5c-13.9 8.3-28.5 15.5-43.8 21.3c8 16 17.3 31.3 27.7 45.7c42.3-13.2 85.3-33.3 129.6-66.4c10.8-112.5-18-210.1-76-296.7M170.9 328c-25.3 0-46-23.6-46-52.4s20.3-52.4 46-52.4s46.5 23.6 46 52.4c.1 28.8-20.2 52.4-46 52.4m170.2 0c-25.3 0-46-23.6-46-52.4s20.3-52.4 46-52.4s46.5 23.6 46 52.4c0 28.8-20.3 52.4-46 52.4"/></svg>Join us on Discord</a></div>
 </section>
 </div>
 </main>
