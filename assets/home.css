@@ -23,7 +23,7 @@ body.home{--hbg:#0b0e14;--hmuted:#b4bccb;--ease:cubic-bezier(.2,.7,.2,1);backgro
 .collage{position:absolute;inset:-6% -2%;z-index:-2;display:flex;flex-direction:column;gap:18px;transform:rotate(-6deg) scale(1.15);opacity:.9}
 .row{overflow:hidden;flex:1}.r2{flex:.8}
 .track{display:flex;gap:18px;height:100%;width:max-content;animation:drift 70s linear infinite;will-change:transform}
-.paused .track{animation-play-state:paused}
+.paused .track,.moving .track{animation-play-state:paused}
 .r2 .track{animation-duration:90s;animation-direction:reverse}.r3 .track{animation-duration:80s}
 .track img{height:100%;width:auto;border-radius:20px}
 @keyframes drift{to{transform:translateX(-50%)}}
@@ -67,16 +67,20 @@ body.home{--hbg:#0b0e14;--hmuted:#b4bccb;--ease:cubic-bezier(.2,.7,.2,1);backgro
 .stores{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 .store{display:flex;gap:10px;align-items:center;padding:10px 18px;border-radius:14px;background:#000;color:#fff;text-decoration:none;border:1px solid #ffffff55}
 .store svg{width:28px;height:28px}.store span{display:flex;flex-direction:column;line-height:1.1}.store small{font-size:.68rem}.store b{font-size:1.1rem}
-.art{position:relative;perspective:1200px}
-.art .main{display:block;width:100%;height:auto;border-radius:28px;box-shadow:0 40px 80px -20px #000b;transform:rotateY(-8deg) rotateX(3deg)}
+.art{position:relative;perspective:1200px;isolation:isolate}
+/* one soft shadow that does not move: cheaper than a shadow on the moving art */
+.art::before{content:"";position:absolute;inset:14% 8% -6% 8%;z-index:-1;border-radius:40px;background:#000;opacity:.5;filter:blur(36px);pointer-events:none}
+.art .main{display:block;width:100%;height:auto;border-radius:28px;transform:rotateY(-8deg) rotateX(3deg)}
 .flip .art .main{transform:rotateY(8deg) rotateX(3deg)}
-.shot{position:absolute;display:block;height:auto;width:26%;border-radius:20px;box-shadow:0 24px 50px -10px #000c;border:3px solid #fff3;rotate:var(--r,0deg)}
+.shot{position:absolute;display:block;height:auto;width:26%;border-radius:20px;box-shadow:0 10px 18px -6px #000b;border:3px solid #fff3;rotate:var(--r,0deg)}
 .shot.a{left:-5%;bottom:-14%;--r:-6deg}.shot.b{right:-3%;top:-12%;--r:5deg;width:22%}
 .flip .shot.a{left:auto;right:-3%;bottom:-18%;width:24%}
 /* Loaf Logic: crop the art to the puzzle board only (no part of the logo) */
 .s-loaf .main.crop{position:relative;overflow:hidden;aspect-ratio:1/1;width:74%;margin-left:auto;background:#2b3a66}
 .s-loaf .crop img{position:absolute;left:-116.2%;top:-11.9%;width:227.3%;max-width:none;height:auto;display:block}
 .s-loaf .shot.a{left:2%}
+/* YarnToss: keep the phone shot off the title in the art */
+.s-yarn .shot.a{left:auto;right:-3%;bottom:-18%;width:24%}
 
 /* scroll reveal: hidden only when JS runs */
 .js:not(.sda) .reveal{opacity:0;transition:opacity .8s ease}

@@ -17,6 +17,14 @@
 		return;
 	}
 	if (hero) new IntersectionObserver(function (es) { hero.classList.toggle("paused", !es[0].isIntersecting); }).observe(hero);
+	// The hero drift is very slow, so pausing it while the page scrolls is not
+	// visible, and it frees the browser to draw the scroll.
+	var mv = false, t = 0;
+	if (hero) addEventListener("scroll", function () {
+		if (!mv) { mv = true; hero.classList.add("moving"); }
+		clearTimeout(t);
+		t = setTimeout(function () { mv = false; hero.classList.remove("moving"); }, 180);
+	}, { passive: true });
 	if (sda) return;
 	var io = new IntersectionObserver(function (es) {
 		es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
