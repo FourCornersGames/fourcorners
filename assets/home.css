@@ -68,21 +68,39 @@ body.home{--hbg:#0b0e14;--hmuted:#b4bccb;--ease:cubic-bezier(.2,.7,.2,1);backgro
 .store{display:flex;gap:10px;align-items:center;padding:10px 18px;border-radius:14px;background:#000;color:#fff;text-decoration:none;border:1px solid #ffffff55}
 .store svg{width:28px;height:28px}.store span{display:flex;flex-direction:column;line-height:1.1}.store small{font-size:.68rem}.store b{font-size:1.1rem}
 .art{position:relative;perspective:1200px}
-.art .main{display:block;width:100%;height:auto;border-radius:28px;box-shadow:0 40px 80px -20px #000b;transform:rotateY(var(--ry,-8deg)) rotateX(var(--rx,3deg)) translateY(var(--ty,0px))}
-.flip .art .main{--ry:8deg}
-.shot{position:absolute;display:block;height:auto;width:26%;border-radius:20px;box-shadow:0 24px 50px -10px #000c;border:3px solid #fff3;transform:translateY(var(--ty,0px)) rotate(var(--r,0deg))}
+.art .main{display:block;width:100%;height:auto;border-radius:28px;box-shadow:0 40px 80px -20px #000b;transform:rotateY(-8deg) rotateX(3deg)}
+.flip .art .main{transform:rotateY(8deg) rotateX(3deg)}
+.shot{position:absolute;display:block;height:auto;width:26%;border-radius:20px;box-shadow:0 24px 50px -10px #000c;border:3px solid #fff3;rotate:var(--r,0deg)}
 .shot.a{left:-5%;bottom:-14%;--r:-6deg}.shot.b{right:-3%;top:-12%;--r:5deg;width:22%}
 .flip .shot.a{left:auto;right:-3%;bottom:-18%;width:24%}
 /* Loaf Logic: crop the art to the puzzle board only (no part of the logo) */
-.s-loaf .main.crop{position:relative;overflow:hidden;aspect-ratio:1/1;width:74%;margin-left:auto;--ry:-10deg;background:#2b3a66}
+.s-loaf .main.crop{position:relative;overflow:hidden;aspect-ratio:1/1;width:74%;margin-left:auto;background:#2b3a66}
 .s-loaf .crop img{position:absolute;left:-116.2%;top:-11.9%;width:227.3%;max-width:none;height:auto;display:block}
 .s-loaf .shot.a{left:2%}
 
 /* scroll reveal: hidden only when JS runs */
-.js .reveal{opacity:0;transform:translateY(40px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
-.js .reveal.in{opacity:1;transform:none}
-[data-par]{will-change:transform}
-.copy[data-par]{translate:0 var(--ty,0px)}
+.js:not(.sda) .reveal{opacity:0;transition:opacity .8s ease}
+.js:not(.sda) .reveal.in{opacity:1}
+
+/* Scroll motion: CSS scroll-driven animations. The browser runs them in step
+   with the scroll, off the main thread (Chrome, Edge, Safari). Other browsers
+   and "reduce motion" get the still layout with a fade. */
+@supports (animation-timeline: view()){
+ @media (prefers-reduced-motion: no-preference){
+  .hero-in{animation:hero-out linear both;animation-timeline:scroll(root);animation-range:0 100vh}
+  .reveal{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 70%}
+  .art .main{animation:tilt-l linear both;animation-timeline:view()}
+  .flip .art .main{animation-name:tilt-r}
+  .shot{animation:float linear both;animation-timeline:view()}
+  .copy{animation:rise linear both,drift-y linear both;animation-timeline:view(),view();animation-range:entry 0% entry 70%,cover 0% cover 100%}
+ }
+}
+@keyframes hero-out{to{translate:0 22vh;opacity:.35}}
+@keyframes rise{from{opacity:0;translate:0 48px}to{opacity:1;translate:0 0}}
+@keyframes drift-y{from{transform:translateY(40px)}to{transform:translateY(-40px)}}
+@keyframes tilt-l{from{transform:rotateY(-14deg) rotateX(8deg) translateY(70px)}to{transform:rotateY(-4deg) rotateX(-4deg) translateY(-70px)}}
+@keyframes tilt-r{from{transform:rotateY(14deg) rotateX(8deg) translateY(70px)}to{transform:rotateY(4deg) rotateX(-4deg) translateY(-70px)}}
+@keyframes float{from{translate:0 140px}to{translate:0 -140px}}
 
 /* rest of the page */
 .quiet{display:flex;gap:16px;align-items:center;justify-content:center;padding:44px 20px;background:#10141c;color:var(--hmuted)}
@@ -115,10 +133,4 @@ body.home{--hbg:#0b0e14;--hmuted:#b4bccb;--ease:cubic-bezier(.2,.7,.2,1);backgro
 }
 @media(prefers-reduced-motion:reduce){
  .track,.scrollcue::after{animation:none}
- .js .reveal{opacity:1;transform:none;transition:none}
- .art .main,.shot{transform:none!important}.copy{translate:none!important}
- .js .reveal{opacity:0;transition:opacity .8s ease}.js .reveal.in{opacity:1}
 }
-/* testing override: ?motion=1 keeps the animation even if the OS asks for less */
-.rm .track,.rm .scrollcue::after{animation:none}.rm .reveal{transform:none!important}
-.rm .art .main,.rm .shot{transform:none!important}.rm .copy{translate:none!important}
