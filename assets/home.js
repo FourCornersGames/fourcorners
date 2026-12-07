@@ -10,13 +10,17 @@
 	addEventListener("scroll", hdr, { passive: true });
 	hdr();
 	var rev = [].slice.call(document.querySelectorAll(".reveal"));
-	if (rm || !("IntersectionObserver" in window)) {
+	if (!("IntersectionObserver" in window)) {
 		rev.forEach(function (e) { e.classList.add("in"); });
 	} else {
 		var io = new IntersectionObserver(function (es) {
 			es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
 		}, { threshold: 0.15 });
 		rev.forEach(function (e) { io.observe(e); });
+	}
+	var hero = document.querySelector(".hero-bold");
+	if (hero && "IntersectionObserver" in window) {
+		new IntersectionObserver(function (es) { hero.classList.toggle("paused", !es[0].isIntersecting); }).observe(hero);
 	}
 	if (rm) return;
 	var pars = [].slice.call(document.querySelectorAll("[data-par]"));

@@ -5,7 +5,7 @@ body.home{--hbg:#0b0e14;--hmuted:#b4bccb;--ease:cubic-bezier(.2,.7,.2,1);backgro
 
 /* header sits over the hero */
 .home .top{position:fixed;left:0;right:0;top:0;background:linear-gradient(#0b0e14ee,#0b0e14b3 65%,#0b0e1400);border-bottom:0;-webkit-backdrop-filter:none;backdrop-filter:none;transition:background .3s}
-.home .top.scrolled{background:#0b0e14e6;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.home .top.scrolled{background:#0b0e14f5}
 .home .top .brand,.home .top nav a{color:#fff}
 .home .top nav a{opacity:.9}.home .top nav a:hover{opacity:1;color:#fff}
 .home .top .mark .accent{stroke:#ff9a3d}
@@ -22,9 +22,10 @@ body.home{--hbg:#0b0e14;--hmuted:#b4bccb;--ease:cubic-bezier(.2,.7,.2,1);backgro
 .hero-bold{position:relative;min-height:100vh;min-height:100svh;display:grid;align-items:center;overflow:hidden;isolation:isolate;color:#fff;background:var(--hbg)}
 .collage{position:absolute;inset:-6% -2%;z-index:-2;display:flex;flex-direction:column;gap:18px;transform:rotate(-6deg) scale(1.15);opacity:.9}
 .row{overflow:hidden;flex:1}.r2{flex:.8}
-.track{display:flex;gap:18px;height:100%;width:max-content;animation:drift 70s linear infinite}
+.track{display:flex;gap:18px;height:100%;width:max-content;animation:drift 70s linear infinite;will-change:transform}
+.paused .track{animation-play-state:paused}
 .r2 .track{animation-duration:90s;animation-direction:reverse}.r3 .track{animation-duration:80s}
-.track img{height:100%;width:auto;border-radius:20px;box-shadow:0 20px 40px #0008}
+.track img{height:100%;width:auto;border-radius:20px}
 @keyframes drift{to{transform:translateX(-50%)}}
 .shade{position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 30% 50%,#0b0e14f0 0%,#0b0e14c0 45%,#0b0e1480 100%),linear-gradient(#0b0e1400 60%,var(--hbg))}
 .hero-in{padding:120px clamp(20px,6vw,90px) 90px;max-width:1100px}
@@ -37,7 +38,7 @@ body.home{--hbg:#0b0e14;--hmuted:#b4bccb;--ease:cubic-bezier(.2,.7,.2,1);backgro
 .hero-bold .framed .c.br{left:auto;top:auto;right:0;bottom:0;border-width:0 6px 6px 0;border-bottom-right-radius:14px;border-color:#ff9a3d}
 .hero-bold .lead{font-size:clamp(1.1rem,2vw,1.4rem);max-width:36em;color:#e4e8f0;margin:0}
 .hero-bold .btn:not(.ghost){background:#fff;color:#10131a;border-color:#fff}
-.hero-bold .btn.ghost{background:#ffffff14;color:#fff;border:1px solid #ffffff77;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.hero-bold .btn.ghost{background:#ffffff14;color:#fff;border:1px solid #ffffff77}
 .scrollcue{position:absolute;bottom:22px;left:50%;translate:-50% 0;font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;color:var(--hmuted)}
 .scrollcue::after{content:"";display:block;width:2px;height:34px;margin:8px auto 0;background:linear-gradient(#fff,#fff0);animation:cue 2s ease-in-out infinite}
 @keyframes cue{50%{transform:translateY(8px);opacity:.4}}
@@ -67,7 +68,7 @@ body.home{--hbg:#0b0e14;--hmuted:#b4bccb;--ease:cubic-bezier(.2,.7,.2,1);backgro
 .store{display:flex;gap:10px;align-items:center;padding:10px 18px;border-radius:14px;background:#000;color:#fff;text-decoration:none;border:1px solid #ffffff55}
 .store svg{width:28px;height:28px}.store span{display:flex;flex-direction:column;line-height:1.1}.store small{font-size:.68rem}.store b{font-size:1.1rem}
 .art{position:relative;perspective:1200px}
-.art .main{display:block;width:100%;height:auto;border-radius:28px;box-shadow:0 40px 80px -20px #000b;transform:rotateY(var(--ry,-8deg)) rotateX(var(--rx,3deg)) translateY(var(--ty,0px));transition:transform .15s linear}
+.art .main{display:block;width:100%;height:auto;border-radius:28px;box-shadow:0 40px 80px -20px #000b;transform:rotateY(var(--ry,-8deg)) rotateX(var(--rx,3deg)) translateY(var(--ty,0px))}
 .flip .art .main{--ry:8deg}
 .shot{position:absolute;display:block;height:auto;width:26%;border-radius:20px;box-shadow:0 24px 50px -10px #000c;border:3px solid #fff3;transform:translateY(var(--ty,0px)) rotate(var(--r,0deg))}
 .shot.a{left:-5%;bottom:-14%;--r:-6deg}.shot.b{right:-3%;top:-12%;--r:5deg;width:22%}
@@ -116,7 +117,8 @@ body.home{--hbg:#0b0e14;--hmuted:#b4bccb;--ease:cubic-bezier(.2,.7,.2,1);backgro
  .track,.scrollcue::after{animation:none}
  .js .reveal{opacity:1;transform:none;transition:none}
  .art .main,.shot{transform:none!important}.copy{translate:none!important}
+ .js .reveal{opacity:0;transition:opacity .8s ease}.js .reveal.in{opacity:1}
 }
 /* testing override: ?motion=1 keeps the animation even if the OS asks for less */
-.rm .track,.rm .scrollcue::after{animation:none}.rm .reveal{opacity:1!important;transform:none!important;transition:none}
+.rm .track,.rm .scrollcue::after{animation:none}.rm .reveal{transform:none!important}
 .rm .art .main,.rm .shot{transform:none!important}.rm .copy{translate:none!important}
