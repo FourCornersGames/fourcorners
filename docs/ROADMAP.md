@@ -8,6 +8,7 @@ Rules: Jay approves every push to the live site. Everything is in English and Fr
 
 ## Next
 
+- [ ] YarnToss Instagram smart link (`/yarntoss/get/`, `/fr/yarntoss/get/`, logic in `yarntoss/get/go.js`): put the App Store Connect provider token in `PROVIDER_TOKEN`. Until then, App Store links from it carry no campaign (`pt`, `ct`). Play links already carry `utm_campaign` from `?c=<name>`.
 - [ ] Phone check of the new home page on a real phone: the scroll motion (CSS scroll-driven animations since 2026-12-06), the fixed header over the hero, and reduced motion. The Pocket Quest line wraps its arrow onto a second line on narrow phones.
 - [ ] French art: the YarnToss and Whiskers Cafe feature images have English text baked in. Make French versions for the French pages.
 - [ ] Bring the new look to the game pages (YarnToss, Whiskers Cafe, Pocket Quest): the same stage style and motion as the home page. Only the Loaf Logic page has the new style now.
