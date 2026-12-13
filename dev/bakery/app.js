@@ -1,11 +1,15 @@
 /* Whiskers Cafe dev panel (the Bakery repo's game; Firebase project catcafe-97a16).
  *
- * Read-only for now: the players (each one's players/{uid} summary, which the
- * game's PlayerStats writes), a player's page with the summary and the whole
- * cloud save (saves/{uid}) with a backup download, and config/app. Editing a
- * save from here would need the game to adopt dev edits first: its CloudSave
- * keeps the phone's copy when the cloud is what the phone last synced (Bakery
- * docs/CLOUD_SAVE.md), so a web edit would just be overwritten.
+ * The players (each one's players/{uid} summary, which the game's PlayerStats
+ * writes), a player's page with the summary and the whole cloud save
+ * (saves/{uid}) with a backup download, and config/app.
+ *
+ * The one thing it writes: dev grants (grants/{uid}), coins and Sprinkles
+ * given or taken on a player's page. The save itself is never edited here:
+ * the game keeps the phone's copy over a web edit of saves/{uid}. grants/{uid}
+ * holds running totals ({coins, sprinkles, note, by, at}); the game reads it
+ * and takes in what its save hasn't yet (save field dev_grants), so a grant
+ * lands once (Bakery docs/CLOUD_SAVE.md, "Dev grants").
  *
  * Talks to Firebase Auth and Firestore over REST (no SDK). Every read is checked
  * by the game's rules: isDev() in the Bakery repo's firebase/firestore.rules
@@ -111,6 +115,8 @@ function decodeFields(fields) {
 	return out;
 }
 
+const docName = (path) => `${DOCS}/${path}`;
+
 // --- Auth (the gateway signs in; this keeps the session fresh) ----------
 
 const auth = { uid: "", idToken: "", refreshToken: "", expiresAt: 0, email: "" };
@@ -151,7 +157,7 @@ function signOutEverywhere() {
 // --- Firestore REST ------------------------------------------------------
 
 class FsError extends Error {
-	constructor(status, message) { super(message); this.status = status; }
+	constructor(status, message, code = "") { super(message); this.status = status; this.code = code; }
 }
 
 async function fs(method, path, body) {
@@ -164,7 +170,7 @@ async function fs(method, path, body) {
 	if (!res.ok) {
 		let msg = data?.error?.message || `HTTP ${res.status}`;
 		if (res.status === 403) msg = "Permission denied by the Firestore rules. Are the dev rules published, and does this account have devs/{uid} with enabled: true?";
-		throw new FsError(res.status, msg);
+		throw new FsError(res.status, msg, data?.error?.status || "");
 	}
 	return data;
 }
@@ -293,7 +299,7 @@ async function showPlayers() {
 async function showPlayer(uid) {
 	view.innerHTML = `<p class="loading">Loading player…</p>`;
 	try {
-		const [pDoc, sDoc, devs] = await Promise.all([getDoc(`players/${uid}`), getDoc(`saves/${uid}`), devUids()]);
+		const [pDoc, sDoc, gDoc, devs] = await Promise.all([getDoc(`players/${uid}`), getDoc(`saves/${uid}`), getDoc(`grants/${uid}`).catch((e) => ({ failed: e })), devUids()]);
 		const p = decodeFields(pDoc?.fields);
 		const s = decodeFields(sDoc?.fields);
 		let save = null;
@@ -328,12 +334,130 @@ async function showPlayer(uid) {
 							<tr><th>Size</th><td>${fmt((s.save || "").length)} characters</td></tr>
 						</tbody></table>
 						<div class="toolbar" style="margin-top:12px"><button class="btn small" id="backup" type="button">Download Backup</button></div>
-						<p class="muted small">Read-only: the game keeps the phone's copy over a web edit (Bakery docs/CLOUD_SAVE.md).</p>` : `<p class="muted">No cloud save.</p>`}
+						<p class="muted small">Read-only: the game keeps the phone's copy over a web edit of the save. Use Give Coins and Sprinkles instead.</p>` : `<p class="muted">No cloud save.</p>`}
 				</div>
+				${grantCard(uid, save, gDoc)}
 				${save ? `<div class="card wide"><h2>Save data</h2><details><summary>Show the whole save (JSON)</summary><pre class="small" style="white-space:pre-wrap;word-break:break-word">${esc(JSON.stringify(save, null, 2))}</pre></details></div>` : ""}
 			</div>`;
 		$("#backup")?.addEventListener("click", () => download(`catcafe-${uid}-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ uid, doc: s }, null, 2)));
+		wireGrant(uid, save, gDoc);
 	} catch (e) { failed(e); }
+}
+
+// --- Dev grants (coins and Sprinkles) ------------------------------------------
+
+// What the grants document says was given in all, and what the cloud save says
+// its game has taken in (the save's dev_grants), as {coins, sprinkles}.
+function grantTotals(save, gDoc) {
+	const g = decodeFields(gDoc?.fields);
+	const t = (save && save.dev_grants) || {};
+	const box = (save && save.dev_gift) || {};
+	return {
+		given: { coins: Number(g.coins || 0), sprinkles: Number(g.sprinkles || 0) },
+		taken: { coins: Number(t.coins || 0), sprinkles: Number(t.sprinkles || 0) },
+		// Taken in, but still in the gift box: the player hasn't tapped Open.
+		box: { coins: Number(box.coins || 0), sprinkles: Number(box.sprinkles || 0) },
+		note: g.note || "",
+		at: g.at || "",
+	};
+}
+
+// The player's coins and Sprinkles as best known, once every gift is opened:
+// the cloud save's numbers (from their last upload), what waits in its gift
+// box, and any grant not taken in yet.
+function knownNow(save, totals) {
+	return {
+		coins: Number(save?.coins || 0) + totals.box.coins + totals.given.coins - totals.taken.coins,
+		sprinkles: Number(save?.sprinkles || 0) + totals.box.sprinkles + totals.given.sprinkles - totals.taken.sprinkles,
+	};
+}
+
+function grantCard(uid, save, gDoc) {
+	if (gDoc?.failed) {
+		return `<div class="card"><h2>Give Coins and Sprinkles</h2><p class="error">${esc(gDoc.failed.message)}</p>
+			<p class="muted small">Publish the Bakery repo's firebase/firestore.rules (it has grants/{uid}) first.</p></div>`;
+	}
+	if (!save) return `<div class="card"><h2>Give Coins and Sprinkles</h2><p class="muted">Only for a player with a cloud save.</p></div>`;
+	const t = grantTotals(save, gDoc);
+	const pending = Math.abs(t.given.coins - t.taken.coins) >= 0.5 || t.given.sprinkles !== t.taken.sprinkles;
+	const any = t.given.coins !== 0 || t.given.sprinkles !== 0;
+	const boxed = t.box.coins >= 0.5 || t.box.sprinkles > 0;
+	const now = knownNow(save, t);
+	const row = (key, label) => `
+		<label for="g-${key}">${label}</label>
+		<div><select id="g-${key}-mode" aria-label="${label}: add or set">
+			<option value="add">Add</option><option value="set">Set to</option>
+		</select> <input id="g-${key}" type="number" step="1" placeholder="0">
+		<span class="hint">now ${fmt(now[key])}</span></div>`;
+	return `<div class="card">
+		<h2>Give Coins and Sprinkles</h2>
+		${pending ? `<div class="notice warn"><b>Not in their game yet:</b> ${signed(t.given.coins - t.taken.coins)} coins, ${signed(t.given.sprinkles - t.taken.sprinkles)} Sprinkles. Their game takes it in within 5 minutes while open, or at its next launch. A build from before dev gifts never does.</div>` : ""}
+		${boxed ? `<div class="notice warn"><b>In their gift box, not opened yet:</b> +${fmt(t.box.coins)} coins, +${fmt(t.box.sprinkles)} Sprinkles. It goes to their wallet when they tap Open.</div>` : ""}
+		${any && !pending && !boxed ? `<div class="notice ok">Their game has taken in every grant, and every gift is opened.</div>` : ""}
+		<div class="fields">
+			${row("coins", "Coins")}
+			${row("sprinkles", "Sprinkles")}
+			<label for="g-note">Note</label>
+			<div><input id="g-note" type="text" maxlength="200" placeholder="Why (for us; the player never sees it)" style="width:100%"></div>
+		</div>
+		<p class="muted small" id="g-preview"></p>
+		<div class="toolbar"><button class="btn small" id="g-give" type="button">Give</button></div>
+		<p class="muted small">Given coins and Sprinkles reach them as a gift box they open (with confetti). Taken ones go at once: out of an unopened gift first, then the wallet, never below 0.
+		"Now" is their last cloud save (uploaded every 5 minutes while open) plus any gift not opened yet. Coins keep coming in, so "Set to" lands close for coins, not exact.
+		Given in all: ${signed(t.given.coins)} coins, ${signed(t.given.sprinkles)} Sprinkles${t.at ? `, last ${esc(when(t.at))}` : ""}${t.note ? ` (${esc(t.note)})` : ""}.</p>
+	</div>`;
+}
+
+function signed(n) { return (n > 0 ? "+" : n < 0 ? "−" : "") + fmt(Math.abs(n)); }
+
+function wireGrant(uid, save, gDoc) {
+	const btn = $("#g-give");
+	if (!btn || gDoc?.failed) return;
+	const t = grantTotals(save, gDoc);
+	const now = knownNow(save, t);
+	// The change each field asks for, as a whole number (0 when empty).
+	const delta = (key) => {
+		const raw = $(`#g-${key}`).value.trim();
+		if (raw === "") return 0;
+		const n = Math.round(Number(raw));
+		if (!Number.isFinite(n)) return NaN;
+		return $(`#g-${key}-mode`).value === "set" ? Math.max(0, n) - Math.round(now[key]) : n;
+	};
+	const preview = () => {
+		const dc = delta("coins"), ds = delta("sprinkles");
+		$("#g-preview").textContent = Number.isNaN(dc) || Number.isNaN(ds) ? "Type whole numbers."
+			: dc === 0 && ds === 0 ? "" : `Their game gets ${signed(dc)} coins and ${signed(ds)} Sprinkles.`;
+	};
+	document.querySelectorAll("#g-coins, #g-sprinkles, #g-coins-mode, #g-sprinkles-mode").forEach((el) => el.addEventListener("input", preview));
+	btn.addEventListener("click", async () => {
+		const dc = delta("coins"), ds = delta("sprinkles");
+		if (Number.isNaN(dc) || Number.isNaN(ds)) return toast("Type whole numbers.", true);
+		if (dc === 0 && ds === 0) return toast("Nothing to give.", true);
+		if (!confirm(`Give this player ${signed(dc)} coins and ${signed(ds)} Sprinkles?`)) return;
+		btn.disabled = true;
+		try {
+			// Running totals, so the game takes in each grant once. The precondition
+			// stops two devs' grants at once from losing one.
+			const write = {
+				update: { name: docName(`grants/${uid}`), fields: {
+					coins: { doubleValue: t.given.coins + dc },
+					sprinkles: { integerValue: String(t.given.sprinkles + ds) },
+					note: { stringValue: $("#g-note").value.trim().slice(0, 200) },
+					by: { stringValue: auth.uid },
+				} },
+				updateTransforms: [{ fieldPath: "at", setToServerValue: "REQUEST_TIME" }],
+				currentDocument: gDoc ? { updateTime: gDoc.updateTime } : { exists: false },
+			};
+			await fs("POST", `${FS}:commit`, { writes: [write] });
+			toast("Given. Their game takes it in within 5 minutes while open.");
+			showPlayer(uid);
+		} catch (e) {
+			btn.disabled = false;
+			const raced = ["FAILED_PRECONDITION", "ALREADY_EXISTS", "NOT_FOUND", "ABORTED"].includes(e.code);
+			toast(raced ? "Another grant was made meanwhile. Reloaded: check and give again." : e.message, true);
+			if (raced) showPlayer(uid);
+		}
+	});
 }
 
 // --- Config ---------------------------------------------------------------

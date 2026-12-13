@@ -187,14 +187,16 @@ Pocket Quest panel's stylesheet.
 
 ## Dev panel (`/dev/bakery/`, Whiskers Cafe)
 
-Read-only for now: the players (each one's `players/{uid}` summary, newest
-first, with a search), a player page (the summary, the cloud save's stars,
-coins, device and version, the whole save as JSON, a backup download) and
-`config/app`. Editing waits for the game to adopt dev edits (its CloudSave
-keeps the phone's copy over a web edit, Bakery `docs/CLOUD_SAVE.md`). The
-Bakery repo's rules give `isDev()` accounts (`devs/{uid}` with `enabled: true`)
-read access to `players/`, `saves/`, `names/` and `devs/` (branch
-`JL-dev-panel-rules`). Whiskers Cafe needs **Email/Password sign-in switched on**
+The players (each one's `players/{uid}` summary, newest first, with a
+search), a player page (the summary, the cloud save's stars, coins, device and
+version, the whole save as JSON, a backup download) and `config/app`.
+**Give Coins and Sprinkles** on a player page (2026-12-13) writes running
+totals to `grants/{uid}`; the game takes in what its save hasn't yet, within 5
+minutes while open or at its next launch (Bakery `docs/CLOUD_SAVE.md`, "Dev
+grants"). The save itself is never edited here: the game keeps the phone's
+copy over a web edit. The Bakery repo's rules give `isDev()` accounts
+(`devs/{uid}` with `enabled: true`) read access to `players/`, `saves/`,
+`names/`, `devs/` and `grants/`, and write access to `grants/` only. Whiskers Cafe needs **Email/Password sign-in switched on**
 (Authentication → Sign-in method) and a dev login with a `devs/{uid}` document.
 
 ## Dev panel (`/dev/yarntoss/`)
