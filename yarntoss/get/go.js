@@ -5,10 +5,10 @@
    store's own report shows it. No cookies, no storage, no requests.
    The page works without this file: it shows both store badges. */
 (function () {
-	// TODO(Jay): App Store Connect > Analytics > Acquisition > Campaigns >
-	// "Generate a campaign link" shows the provider token (pt=). Put the
-	// digits here. While it is empty, App Store links carry no campaign.
-	var PROVIDER_TOKEN = "";
+	// App Store Connect provider token (pt=), one for the whole studio
+	// account. From Analytics > Acquisition > Campaigns > "Generate a
+	// campaign link". Not secret: it is in every public campaign link.
+	var PROVIDER_TOKEN = "129794356";
 
 	var fr = document.documentElement.lang === "fr";
 	var m = /[?&]c=([a-z0-9-]{1,40})(?:&|$)/.exec(location.search);
