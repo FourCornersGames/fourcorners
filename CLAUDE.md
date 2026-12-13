@@ -25,6 +25,9 @@ All repos are on github.com/FourCornersGames (moved from jaylapse on
 2026-11-09). Google Play Console tooling for all the
 apps (YarnToss, Whiskers Cafe, Pocket Quest, Loaf Logic) is `node tools/play.mjs` in the `fourcorners` repo; each person keeps the
 service account key outside the repos (`PLAY_SA_KEY`), and it is never
+committed. App Store Connect tooling (versions, reviews, analytics reports)
+is `node tools/appstore.mjs`; it uses a team API key whose `.p8` file stays
+outside the repos (`ASC_KEY_PATH`, `ASC_KEY_ID`, `ASC_ISSUER_ID`) and is never
 committed. When a studio-wide fact here changes (a new or renamed game, repo or
 package), update this section in all four repos.
 
