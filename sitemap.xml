@@ -79,6 +79,12 @@
 		<xhtml:link rel="alternate" hreflang="fr" href="https://fourcornersgames.ca/fr/idleadventure/supprimer-compte.html"/>
 	</url>
 	<url>
+		<loc>https://fourcornersgames.ca/fr/ififits/supprimer-compte.html</loc>
+		<lastmod>2026-12-12</lastmod>
+		<xhtml:link rel="alternate" hreflang="en" href="https://fourcornersgames.ca/ififits/delete-account.html"/>
+		<xhtml:link rel="alternate" hreflang="fr" href="https://fourcornersgames.ca/fr/ififits/supprimer-compte.html"/>
+	</url>
+	<url>
 		<loc>https://fourcornersgames.ca/fr/ififits/</loc>
 		<lastmod>2026-12-09</lastmod>
 		<xhtml:link rel="alternate" hreflang="fr" href="https://fourcornersgames.ca/fr/ififits/"/>
@@ -156,6 +162,12 @@
 		<lastmod>2026-12-06</lastmod>
 		<xhtml:link rel="alternate" hreflang="fr" href="https://fourcornersgames.ca/fr/idleadventure/conditions.html"/>
 		<xhtml:link rel="alternate" hreflang="en" href="https://fourcornersgames.ca/idleadventure/terms.html"/>
+	</url>
+	<url>
+		<loc>https://fourcornersgames.ca/ififits/delete-account.html</loc>
+		<lastmod>2026-12-12</lastmod>
+		<xhtml:link rel="alternate" hreflang="fr" href="https://fourcornersgames.ca/fr/ififits/supprimer-compte.html"/>
+		<xhtml:link rel="alternate" hreflang="en" href="https://fourcornersgames.ca/ififits/delete-account.html"/>
 	</url>
 	<url>
 		<loc>https://fourcornersgames.ca/ififits/</loc>
