@@ -28,6 +28,13 @@ each links to its other-language twin.
 /idleadventure/privacy.html, terms.html, delete-account.html
 /fr/idleadventure/     French game page
 /fr/idleadventure/confidentialite.html, conditions.html, supprimer-compte.html
+/loaflogic/            Loaf Logic game page (the game's repo is FourCornersGames/IfIFits)
+/loaflogic/privacy.html, terms.html, delete-account.html
+/fr/loaflogic/         French game page
+/fr/loaflogic/confidentialite.html, conditions.html, supprimer-compte.html
+/ififits/, /fr/ififits/  identical copies at the game's old address, kept until the
+                       Play Console and App Store links point to /loaflogic/; then
+                       make them redirect stubs (noindex) like the Bolt Bucket ones
 /idleadventure/img/    Pocket Quest art (webp), made from the game's own original art
 /assets/fonts/         self-hosted Lato (studio) and Baloo 2 (YarnToss), with their OFL licences
 /brand/                logo files and the logo animation script

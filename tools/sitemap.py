@@ -6,7 +6,8 @@ Run from the repo root after adding, removing or changing pages:
     python3 tools/sitemap.py
 
 Lists every public page: all .html files except /dev/, the 404 page and any
-page marked noindex (the old-URL redirect stubs). Each entry carries its
+page marked noindex (the old-URL redirect stubs) or whose canonical or
+hreflang links point to another address (a copy kept at an old URL). Each entry carries its
 English/French twin from the page's own <link rel="alternate" hreflang> tags,
 so Google shows each visitor the right language. lastmod is the date of the
 file's last commit, or today if it has uncommitted changes.
@@ -51,6 +52,10 @@ def main() -> None:
         if re.search(r'<meta name="robots" content="[^"]*noindex', html):
             continue
         alts = re.findall(r'<link rel="alternate" hreflang="([a-z-]+)" href="([^"]+)">', html)
+        canonical = re.search(r'<link rel="canonical" href="([^"]+)">', html)
+        if (canonical and canonical.group(1) != url_for(rel)) or \
+                (alts and url_for(rel) not in [href for _, href in alts]):
+            continue  # a copy kept at an old address (e.g. /ififits/ after the rename)
         entries.append((url_for(rel), lastmod(rel), alts))
 
     out = ['<?xml version="1.0" encoding="UTF-8"?>',
