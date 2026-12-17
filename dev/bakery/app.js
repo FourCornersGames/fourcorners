@@ -14,11 +14,21 @@
  * Talks to Firebase Auth and Firestore over REST (no SDK). Every read is checked
  * by the game's rules: isDev() in the Bakery repo's firebase/firestore.rules
  * (devs/{uid} with enabled: true). Sign-in happens on the gateway (/dev/).
+ *
+ * App Check: every Firestore call and token refresh carries an App Check
+ * token (X-Firebase-AppCheck), got from reCAPTCHA Enterprise for the
+ * "Whiskers Cafe" web app, so the panel keeps working once App Check is
+ * enforced (Bakery docs/ACCOUNTS.md, "App Check"). With no token (reCAPTCHA
+ * blocked, a failure) the call goes out without it, as before.
  */
 "use strict";
 
 const API_KEY = "AIzaSyATfD6ZCIdhCGsVxlsPG0RUvplwkBONjhk"; // Public, same as the game's firebase_auth.gd.
 const PROJECT_ID = "catcafe-97a16";
+// App Check for the web app. Both are public: the site key only works on
+// fourcornersgames.ca, www.fourcornersgames.ca and localhost.
+const WEB_APP_ID = "1:403578735093:web:309f632123529539f178bc";
+const RECAPTCHA_SITE_KEY = "6LfL70kuAAAAAMDh1xEbfzwa8p5RL7AiR9CAqs3F";
 const DOCS = `projects/${PROJECT_ID}/databases/(default)/documents`;
 const FS = `https://firestore.googleapis.com/v1/${DOCS}`;
 const LIST_MAX = 500;
@@ -121,10 +131,10 @@ const docName = (path) => `${DOCS}/${path}`;
 
 const auth = { uid: "", idToken: "", refreshToken: "", expiresAt: 0, email: "" };
 
-async function postJson(url, body, form = false) {
+async function postJson(url, body, form = false, headers = {}) {
 	const res = await fetch(url, {
 		method: "POST",
-		headers: { "Content-Type": form ? "application/x-www-form-urlencoded" : "application/json" },
+		headers: { "Content-Type": form ? "application/x-www-form-urlencoded" : "application/json", ...headers },
 		body: form ? new URLSearchParams(body) : JSON.stringify(body),
 	});
 	const data = await res.json().catch(() => ({}));
@@ -141,9 +151,57 @@ async function token() {
 	if (auth.idToken && Date.now() < auth.expiresAt) return auth.idToken;
 	if (!auth.refreshToken) throw new Error("Signed out.");
 	const data = await postJson(`https://securetoken.googleapis.com/v1/token?key=${API_KEY}`,
-		{ grant_type: "refresh_token", refresh_token: auth.refreshToken }, true);
+		{ grant_type: "refresh_token", refresh_token: auth.refreshToken }, true, await appCheckHeader());
 	setSession(data.user_id, data.id_token, data.refresh_token, data.expires_in);
 	return auth.idToken;
+}
+
+// --- App Check (reCAPTCHA Enterprise, over REST like the game) -----------
+
+const appCheck = { token: "", expiresAt: 0, pending: null, failedAt: 0 };
+const APP_CHECK_RETRY_MS = 60 * 1000;
+const APP_CHECK_WAIT_MS = 10 * 1000;
+
+function loadRecaptcha() {
+	if (window.grecaptcha?.enterprise) return Promise.resolve();
+	return new Promise((resolve, reject) => {
+		const s = document.createElement("script");
+		s.src = `https://www.google.com/recaptcha/enterprise.js?render=${RECAPTCHA_SITE_KEY}`;
+		s.async = true;
+		s.onload = resolve;
+		s.onerror = () => reject(new Error("reCAPTCHA did not load."));
+		document.head.appendChild(s);
+	});
+}
+
+// reCAPTCHA's answer, swapped for an App Check token (one hour).
+async function fetchAppCheck() {
+	await loadRecaptcha();
+	await new Promise((resolve) => grecaptcha.enterprise.ready(resolve));
+	const answer = await grecaptcha.enterprise.execute(RECAPTCHA_SITE_KEY, { action: "fire_app_check" });
+	const data = await postJson(
+		`https://firebaseappcheck.googleapis.com/v1/projects/${PROJECT_ID}/apps/${WEB_APP_ID}:exchangeRecaptchaEnterpriseToken?key=${API_KEY}`,
+		{ recaptchaEnterpriseToken: answer });
+	const ttl = parseFloat(data.ttl) || 3600;
+	// Renewed 5 minutes before it ends.
+	Object.assign(appCheck, { token: data.token, expiresAt: Date.now() + Math.max(60, ttl - 300) * 1000 });
+}
+
+// The header for a Firebase call, or {} when there is no token. Never throws;
+// after a failure it tries again only after a minute, so it never slows the panel.
+async function appCheckHeader() {
+	const fresh = () => appCheck.token && Date.now() < appCheck.expiresAt;
+	if (!fresh() && Date.now() - appCheck.failedAt > APP_CHECK_RETRY_MS) {
+		appCheck.pending ||= Promise.race([
+			fetchAppCheck(),
+			new Promise((_, reject) => setTimeout(() => reject(new Error("timed out.")), APP_CHECK_WAIT_MS)),
+		]).catch((e) => {
+			appCheck.failedAt = Date.now();
+			console.warn(`AppCheck: ${e.message}`);
+		}).finally(() => { appCheck.pending = null; });
+		await appCheck.pending;
+	}
+	return fresh() ? { "X-Firebase-AppCheck": appCheck.token } : {};
 }
 
 // Sign out of every game's panel (the gateway's sessions too) and go back to the gateway (/dev/).
@@ -163,7 +221,7 @@ class FsError extends Error {
 async function fs(method, path, body) {
 	const res = await fetch(path.startsWith("http") ? path : `${FS}/${path}`, {
 		method,
-		headers: { Authorization: `Bearer ${await token()}`, "Content-Type": "application/json" },
+		headers: { Authorization: `Bearer ${await token()}`, "Content-Type": "application/json", ...(await appCheckHeader()) },
 		body: body === undefined ? undefined : JSON.stringify(body),
 	});
 	const data = await res.json().catch(() => ({}));
