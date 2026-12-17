@@ -9,6 +9,13 @@
  *
  * To add a game: a GAMES entry (its public API key, project, panel path, the
  * sessionStorage keys its panel reads, and how it decides who is a dev).
+ *
+ * App Check: a game with an appCheck entry (its web app ID and reCAPTCHA
+ * Enterprise site key, both public) sends an App Check token with its sign-in
+ * and dev check, so they keep working once that game enforces App Check
+ * (Whiskers Cafe: the Bakery repo's docs/ACCOUNTS.md, "App Check"). No token
+ * (reCAPTCHA blocked, a failure): the call goes out without it, as before.
+ * One reCAPTCHA script serves the page, so only one game can have it today.
  */
 "use strict";
 
@@ -39,8 +46,9 @@ const GAMES = [
 		apiKey: "AIzaSyATfD6ZCIdhCGsVxlsPG0RUvplwkBONjhk", project: "catcafe-97a16",
 		refreshKey: "bk-dev-refresh", emailKey: "bk-dev-email",
 		need: "a devs/{uid} document with enabled: true",
+		appCheck: { webAppId: "1:403578735093:web:309f632123529539f178bc", siteKey: "6LfL70kuAAAAAMDh1xEbfzwa8p5RL7AiR9CAqs3F" },
 		async isDev(uid, tok) {
-			const doc = await fsDoc(this.project, `devs/${uid}`, tok);
+			const doc = await fsDoc(this.project, `devs/${uid}`, tok, await appCheckHeader(this));
 			return doc?.fields?.enabled?.booleanValue === true;
 		},
 	},
@@ -96,14 +104,60 @@ async function getJson(url, opts) {
 }
 
 // A Firestore document, or null when it doesn't exist or the rules hide it.
-async function fsDoc(project, path, tok) {
+async function fsDoc(project, path, tok, extraHeaders = {}) {
 	try {
 		return await getJson(`https://firestore.googleapis.com/v1/projects/${project}/databases/(default)/documents/${path}`,
-			{ headers: { Authorization: `Bearer ${tok}` } });
+			{ headers: { Authorization: `Bearer ${tok}`, ...extraHeaders } });
 	} catch (e) {
 		if (e.status === 404 || e.status === 403) return null;
 		throw e;
 	}
+}
+
+// --- App Check (reCAPTCHA Enterprise, REST; the same as dev/bakery/app.js) ---
+
+const APP_CHECK_WAIT_MS = 10 * 1000;
+const appChecks = {}; // game id -> {token, expiresAt}
+
+function loadRecaptcha(siteKey) {
+	if (window.grecaptcha?.enterprise) return Promise.resolve();
+	return new Promise((resolve, reject) => {
+		const s = document.createElement("script");
+		s.src = `https://www.google.com/recaptcha/enterprise.js?render=${siteKey}`;
+		s.async = true;
+		s.onload = resolve;
+		s.onerror = () => reject(new Error("reCAPTCHA did not load."));
+		document.head.appendChild(s);
+	});
+}
+
+async function fetchAppCheck(g) {
+	const { webAppId, siteKey } = g.appCheck;
+	await loadRecaptcha(siteKey);
+	await new Promise((resolve) => grecaptcha.enterprise.ready(resolve));
+	const answer = await grecaptcha.enterprise.execute(siteKey, { action: "fire_app_check" });
+	const data = await getJson(
+		`https://firebaseappcheck.googleapis.com/v1/projects/${g.project}/apps/${webAppId}:exchangeRecaptchaEnterpriseToken?key=${g.apiKey}`,
+		{ method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ recaptchaEnterpriseToken: answer }) });
+	const ttl = parseFloat(data.ttl) || 3600;
+	appChecks[g.id] = { token: data.token, expiresAt: Date.now() + Math.max(60, ttl - 300) * 1000 };
+}
+
+// The App Check header for one game's calls, or {} (no appCheck entry, or no token). Never throws.
+async function appCheckHeader(g) {
+	if (!g.appCheck) return {};
+	const fresh = () => appChecks[g.id] && Date.now() < appChecks[g.id].expiresAt;
+	if (!fresh()) {
+		try {
+			await Promise.race([
+				fetchAppCheck(g),
+				new Promise((_, reject) => setTimeout(() => reject(new Error("timed out.")), APP_CHECK_WAIT_MS)),
+			]);
+		} catch (e) {
+			console.warn(`AppCheck (${g.name}): ${e.message}`);
+		}
+	}
+	return fresh() ? { "X-Firebase-AppCheck": appChecks[g.id].token } : {};
 }
 
 function authError(msg) {
@@ -119,7 +173,7 @@ async function tryGame(g, email, password) {
 	let auth;
 	try {
 		auth = await getJson(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${g.apiKey}`, {
-			method: "POST", headers: { "Content-Type": "application/json" },
+			method: "POST", headers: { "Content-Type": "application/json", ...(await appCheckHeader(g)) },
 			body: JSON.stringify({ email, password, returnSecureToken: true }),
 		});
 	} catch (e) {
