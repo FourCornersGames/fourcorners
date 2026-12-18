@@ -216,14 +216,15 @@ function render() {
 			<div class="game-head"><img src="${esc(g.icon)}" alt="" width="56" height="56"><h2>${esc(g.name)}</h2></div>
 			<p class="status small ${on ? "ok" : "bad"}">${esc(s.text)}</p>
 			${on ? `<a class="btn" href="${esc(g.path)}">Open ${esc(g.name)}</a>` : ""}
+			${on && g.id === "yarntoss" ? `<a class="btn" href="/dev/yarntoss/#/studio">Studio overview</a>` : ""}
 		</div>`;
 	}).join("");
 	// Coming from a panel that sent us here (/dev/#yarntoss) with that game open: go straight back.
 	const want = location.hash.slice(1);
-	const g = GAMES.find((x) => x.id === want);
+	const g = GAMES.find((x) => x.id === (want === "studio" ? "yarntoss" : want));
 	if (g && store(g.refreshKey) && sessionStorage.getItem("dev-just-signed-in") === "1") {
 		sessionStorage.removeItem("dev-just-signed-in");
-		location.replace(g.path);
+		location.replace(want === "studio" ? "/dev/yarntoss/#/studio" : g.path);
 	}
 }
 
