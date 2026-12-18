@@ -209,6 +209,7 @@ function render() {
 	if (!signedInAnywhere()) return;
 	const open = GAMES.filter((g) => store(g.refreshKey)).length;
 	$("#games-note").textContent = `${open} of ${GAMES.length} games open for ${email}. Each game keeps its own accounts: a game that says "no account" needs a dev login with this same email and password in its Firebase project.`;
+	$("#studio-card").hidden = !store("yt-dev-refresh");
 	$("#game-list").innerHTML = GAMES.map((g) => {
 		const on = !!store(g.refreshKey);
 		const s = st[g.id] || { ok: on, text: on ? "Signed in as a dev." : "Not signed in." };
@@ -216,7 +217,6 @@ function render() {
 			<div class="game-head"><img src="${esc(g.icon)}" alt="" width="56" height="56"><h2>${esc(g.name)}</h2></div>
 			<p class="status small ${on ? "ok" : "bad"}">${esc(s.text)}</p>
 			${on ? `<a class="btn" href="${esc(g.path)}">Open ${esc(g.name)}</a>` : ""}
-			${on && g.id === "yarntoss" ? `<a class="btn" href="/dev/yarntoss/#/studio">Studio overview</a>` : ""}
 		</div>`;
 	}).join("");
 	// Coming from a panel that sent us here (/dev/#yarntoss) with that game open: go straight back.
@@ -224,7 +224,7 @@ function render() {
 	const g = GAMES.find((x) => x.id === (want === "studio" ? "yarntoss" : want));
 	if (g && store(g.refreshKey) && sessionStorage.getItem("dev-just-signed-in") === "1") {
 		sessionStorage.removeItem("dev-just-signed-in");
-		location.replace(want === "studio" ? "/dev/yarntoss/#/studio" : g.path);
+		location.replace(want === "studio" ? "/dev/studio/" : g.path);
 	}
 }
 

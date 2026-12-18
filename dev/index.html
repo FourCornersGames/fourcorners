@@ -38,12 +38,19 @@
 		</form>
 	</section>
 	<section id="games" hidden>
+		<section id="studio-card" hidden style="margin:0 0 28px">
+			<div class="game" style="border-top:3px solid #45bba6">
+				<div class="game-head"><img src="/favicon.svg" alt="" width="48" height="48"><h2>Studio overview</h2></div>
+				<p class="muted">Progress, recent activity and TestFlight builds across all four games.</p>
+				<a class="btn" href="/dev/studio/">Open studio dashboard →</a>
+			</div>
+		</section>
 		<h1>Pick a game</h1>
 		<p class="muted" id="games-note"></p>
 		<div class="games" id="game-list"></div>
 	</section>
 </main>
 
-<script src="gateway.js?studio=1"></script>
+<script src="gateway.js?studio=2"></script>
 </body>
 </html>

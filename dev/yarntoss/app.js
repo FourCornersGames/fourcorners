@@ -238,6 +238,7 @@ const docName = (path) => `${DOCS}/${path}`;
 let leaveGuard = null; // Returns true when the current view has unsaved changes.
 
 async function boot() {
+	if (location.hash === "#/studio") return showStudio();
 	$("#nav").hidden = $("#who").hidden = true;
 	$("#signin").hidden = true;
 	view.innerHTML = "";
@@ -274,9 +275,7 @@ async function boot() {
 	route();
 }
 
-let studioTimer;
 function route() {
-	clearTimeout(studioTimer);
 	if (!auth.uid || !auth.name) return;
 	const [, name = "leaderboard", arg = ""] = location.hash.split("/");
 	document.querySelectorAll("#nav a").forEach((a) => {
@@ -1058,34 +1057,8 @@ const CONFIG_NOTES = {
 };
 const TYPES = { integerValue: "integer", doubleValue: "decimal", stringValue: "text", booleanValue: "yes/no" };
 
-// Studio reports are read separately, after the normal developer check.
-// The Firestore rule enforces access regardless of the page or URL.
-async function showStudio() {
-	const host = document.createElement("section");
-	host.textContent = "Loading studio overview…";
-	view.replaceChildren(host);
-	async function load() {
-		if (!host.isConnected || !auth.name) return;
-		try {
-			const doc = await getDoc("studioReports/current");
-			if (!host.isConnected || !auth.name) return;
-			if (!doc) throw Error();
-			const report = JSON.parse(doc.fields.snapshot.stringValue);
-			const pane = document.createElement("div");
-			window.StudioOverview(pane, report, null, true);
-			host.replaceChildren(pane);
-			studioTimer = setTimeout(load, 6 * 3600 * 1000);
-		} catch {
-			if (!host.isConnected) return;
-			const notice = document.createElement("p");
-			notice.textContent = "No shared report available. Check access or open a local studio report below.";
-			const pane = document.createElement("div");
-			window.StudioOverview(pane, null, null, false);
-			host.replaceChildren(notice, pane);
-		}
-	}
-	await load();
-}
+// Keep existing dashboard bookmarks working.
+function showStudio() { location.replace("/dev/studio/"); }
 
 async function showConfig() {
 	view.innerHTML = `<h1>Config</h1><p class="muted">Game-wide settings in Firestore's <code>config</code> collection.</p><div class="grid" id="configs"><p class="loading">Loading…</p></div>`;
