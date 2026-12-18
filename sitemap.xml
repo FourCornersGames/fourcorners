@@ -232,4 +232,18 @@
 		<xhtml:link rel="alternate" hreflang="fr" href="https://fourcornersgames.ca/fr/guides/jeux-relaxants-comme-block-blast/"/>
 		<xhtml:link rel="alternate" hreflang="x-default" href="https://fourcornersgames.ca/guides/relaxing-block-blast-alternatives/"/>
 	</url>
+	<url>
+		<loc>https://fourcornersgames.ca/guides/</loc>
+		<lastmod>2026-12-18</lastmod>
+		<xhtml:link rel="alternate" hreflang="en" href="https://fourcornersgames.ca/guides/"/>
+		<xhtml:link rel="alternate" hreflang="fr" href="https://fourcornersgames.ca/fr/guides/"/>
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://fourcornersgames.ca/guides/"/>
+	</url>
+	<url>
+		<loc>https://fourcornersgames.ca/fr/guides/</loc>
+		<lastmod>2026-12-18</lastmod>
+		<xhtml:link rel="alternate" hreflang="en" href="https://fourcornersgames.ca/guides/"/>
+		<xhtml:link rel="alternate" hreflang="fr" href="https://fourcornersgames.ca/fr/guides/"/>
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://fourcornersgames.ca/guides/"/>
+	</url>
 </urlset>

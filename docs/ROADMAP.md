@@ -1,6 +1,6 @@
 # Roadmap: studio website
 
-Last update: 2026-12-18 (game page search previews and FAQs in English and French).
+Last update: 2026-12-18 (guides hub and footer link in English and French).
 
 Status keys: `[ ]` open, `[~]` in work. Delete an item when it is done. Git history keeps the record.
 
@@ -8,8 +8,9 @@ Rules: Jay approves every push to the live site. Everything is in English and Fr
 
 ## Next
 
-- [~] Review Loaf Logic, YarnToss and Whiskers Cafe search titles, descriptions, VideoGame data and FAQs in both languages with Jay before publishing.
-- [ ] Check all six canonical URLs in Google Search Console and Bing Webmaster Tools. After publication, inspect the updated pages and repeat the genre searches.
+- [~] Guides (search content): each guide lives in `guides/<slug>/` and `fr/guides/<slug>/`, is in the sitemap, and is listed on the hub (`/guides/`, `/fr/guides/`). The only site link to the hub is the footer "Guides" link. Never link comparison guides (ones that name other studios' games) from the home page or game pages; guides only about our games may be linked from their game page. Loaf Logic stays first on the hub. After each new guide, submit its URL in Google Search Console and Bing Webmaster Tools.
+- [ ] Next guides: Loaf Logic-only articles (for example "A cat puzzle game without timers or pressure"). Jay picks the topic.
+- [ ] Between 2026-12-25 and 2027-01-01: repeat the ChatGPT genre searches for Loaf Logic, YarnToss and Whiskers Cafe, and compare with the first test.
 
 - [ ] Phone check of the new home page on a real phone: the scroll motion (CSS scroll-driven animations since 2026-12-06), the fixed header over the hero, and reduced motion. The Pocket Quest line wraps its arrow onto a second line on narrow phones.
 - [ ] French art: the YarnToss and Whiskers Cafe feature images have English text baked in. Make French versions for the French pages.
