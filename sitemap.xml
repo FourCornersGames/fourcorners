@@ -218,4 +218,18 @@
 		<xhtml:link rel="alternate" hreflang="fr" href="https://fourcornersgames.ca/fr/yarntoss/conditions.html"/>
 		<xhtml:link rel="alternate" hreflang="en" href="https://fourcornersgames.ca/yarntoss/terms.html"/>
 	</url>
+	<url>
+		<loc>https://fourcornersgames.ca/fr/guides/jeux-relaxants-comme-block-blast/</loc>
+		<lastmod>2026-12-18</lastmod>
+		<xhtml:link rel="alternate" hreflang="en" href="https://fourcornersgames.ca/guides/relaxing-block-blast-alternatives/"/>
+		<xhtml:link rel="alternate" hreflang="fr" href="https://fourcornersgames.ca/fr/guides/jeux-relaxants-comme-block-blast/"/>
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://fourcornersgames.ca/guides/relaxing-block-blast-alternatives/"/>
+	</url>
+	<url>
+		<loc>https://fourcornersgames.ca/guides/relaxing-block-blast-alternatives/</loc>
+		<lastmod>2026-12-18</lastmod>
+		<xhtml:link rel="alternate" hreflang="en" href="https://fourcornersgames.ca/guides/relaxing-block-blast-alternatives/"/>
+		<xhtml:link rel="alternate" hreflang="fr" href="https://fourcornersgames.ca/fr/guides/jeux-relaxants-comme-block-blast/"/>
+		<xhtml:link rel="alternate" hreflang="x-default" href="https://fourcornersgames.ca/guides/relaxing-block-blast-alternatives/"/>
+	</url>
 </urlset>

@@ -1,0 +1,9 @@
+/* Keep the language switch within reach on narrow screens. */
+@media (max-width: 410px) {
+	.top .bar { column-gap: 8px; }
+	.top nav { gap: 8px; }
+	.top nav a.lang { padding: 2px 9px; font-size: 0.8rem; }
+}
+@media (max-width: 374px) {
+	.top .bar { flex-wrap: wrap; }
+}
