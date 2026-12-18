@@ -1,6 +1,6 @@
 # Roadmap: studio website
 
-Last update: 2026-12-18 (guides hub and footer link in English and French).
+Last update: 2026-12-18 (YarnToss and Whiskers Cafe guides).
 
 Status keys: `[ ]` open, `[~]` in work. Delete an item when it is done. Git history keeps the record.
 
@@ -9,6 +9,7 @@ Rules: Jay approves every push to the live site. Everything is in English and Fr
 ## Next
 
 - [~] Guides (search content): each guide lives in `guides/<slug>/` and `fr/guides/<slug>/`, is in the sitemap, and is listed on the hub (`/guides/`, `/fr/guides/`). The only site link to the hub is the footer "Guides" link. Never link comparison guides (ones that name other studios' games) from the home page or game pages; guides only about our games may be linked from their game page. Loaf Logic stays first on the hub. After each new guide, submit its URL in Google Search Console and Bing Webmaster Tools.
+- [ ] Whiskers Cafe guide: add the Google Play link (`ca.fourcornersgames.catcafe`) when the listing is public. It links only to `/catcafe/` now.
 - [ ] Next guides: Loaf Logic-only articles (for example "A cat puzzle game without timers or pressure"). Jay picks the topic.
 - [ ] Between 2026-12-25 and 2027-01-01: repeat the ChatGPT genre searches for Loaf Logic, YarnToss and Whiskers Cafe, and compare with the first test.
 
