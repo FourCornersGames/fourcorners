@@ -15,6 +15,9 @@ body.home{--hbg:#0b0e14;--hmuted:#b4bccb;--ease:cubic-bezier(.2,.7,.2,1);backgro
 @media (prefers-reduced-motion:reduce){.js .home .top .brand,.js .home .top.named .brand{transition:none}}
 .home .top nav a.lang{border-color:#ffffff66;color:#fff}
 .home .top nav a.lang:hover{background:#ffffff22}
+/* phones: Contact replaces Games in the bar (home only), the language button says FR or EN, and the gaps tighten so the bar stays on one line once the name fades in */
+.home .top nav .lang-s{display:none}
+@media (max-width:640px){.home .top .bar{column-gap:14px}.home .top nav{gap:8px}.home .top nav a{white-space:nowrap}.home .top nav a.lang{padding:2px 9px}.home .top nav .lang-l{display:none}.home .top nav .lang-s{display:inline}}
 .home .top a:focus-visible,.home a:focus-visible{outline:3px solid #ffd24a;outline-offset:3px;border-radius:6px}
 .home .skip{color:var(--fg)}
 
