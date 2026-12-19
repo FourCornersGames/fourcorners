@@ -20,6 +20,7 @@ projects:
 | Dragon's Hoard TD | `Dragons-Hoard-TD` | not set yet |
 | Loaf Logic | `IfIFits` | `ca.fourcornersgames.ififits` |
 | Studio website + shared tooling | `fourcorners` | - |
+| Chess Analyzer (chess.fourcornersgames.ca) | `Chess` | - (website) |
 
 All repos are on github.com/FourCornersGames (moved from jaylapse on
 2026-11-09). Google Play Console tooling for all the
