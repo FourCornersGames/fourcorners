@@ -35,7 +35,7 @@ body.home{--hbg:#0b0e14;--hmuted:#b4bccb;--ease:cubic-bezier(.2,.7,.2,1);backgro
 .hero-bold .framed .c.tl{left:0;top:0;border-width:6px 0 0 6px;border-top-left-radius:14px}
 .hero-bold .framed .c.tr{left:auto;right:0;top:0;border-width:6px 6px 0 0;border-top-right-radius:14px}
 .hero-bold .framed .c.bl{left:0;bottom:0;top:auto;border-width:0 0 6px 6px;border-bottom-left-radius:14px}
-.hero-bold .framed .c.br{left:auto;top:auto;right:0;bottom:0;border-width:0 6px 6px 0;border-bottom-right-radius:14px;border-color:#ff9a3d}
+.hero-bold .framed .c.br{left:auto;top:auto;right:0;bottom:0;border-width:0 6px 6px 0;border-bottom-right-radius:14px;border-color:#8c9cff}
 .hero-bold .lead{font-size:clamp(1.1rem,2vw,1.4rem);max-width:36em;color:#e4e8f0;margin:0}
 .hero-bold .btn:not(.ghost){background:#fff;color:#10131a;border-color:#fff}
 .hero-bold .btn.ghost{background:#ffffff14;color:#fff;border:1px solid #ffffff77}
