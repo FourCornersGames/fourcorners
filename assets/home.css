@@ -16,8 +16,8 @@ body.home{--hbg:#0b0e14;--hmuted:#b4bccb;--ease:cubic-bezier(.2,.7,.2,1);backgro
 .home .top nav a.lang{border-color:#ffffff66;color:#fff}
 .home .top nav a.lang:hover{background:#ffffff22}
 /* phones: Contact replaces Games in the bar (home only), the language button says FR or EN, and the gaps tighten so the bar stays on one line once the name fades in */
-.home .top nav .lang-s{display:none}
-@media (max-width:640px){.home .top .bar{column-gap:14px}.home .top nav{gap:8px}.home .top nav a{white-space:nowrap}.home .top nav a.lang{padding:2px 9px}.home .top nav .lang-l{display:none}.home .top nav .lang-s{display:inline}}
+.home .top nav .lang-s{display:none}.home .top nav .nav-i{display:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;vertical-align:middle}
+@media (max-width:640px){.home .top .bar{column-gap:14px}.home .top nav{gap:8px}.home .top nav a{white-space:nowrap}.home .top nav a.lang{padding:2px 9px}.home .top nav .lang-l{display:none}.home .top nav .lang-s{display:inline}.home .top nav .nav-l{display:none}.home .top nav .nav-i{display:block}.home .top nav a.keep:not(.icon-link):not(.lang){display:inline-flex;padding:4px;margin:-4px 0;border-radius:8px}}
 .home .top a:focus-visible,.home a:focus-visible{outline:3px solid #ffd24a;outline-offset:3px;border-radius:6px}
 .home .skip{color:var(--fg)}
 
