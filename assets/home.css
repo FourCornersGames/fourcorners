@@ -8,7 +8,7 @@ body.home{--hbg:#0b0e14;--hmuted:#b4bccb;--ease:cubic-bezier(.2,.7,.2,1);backgro
 .home .top.scrolled{background:#0b0e14f5}
 .home .top .brand,.home .top nav a{color:#fff}
 .home .top nav a{opacity:.9}.home .top nav a:hover{opacity:1;color:#fff}
-.home .top .mark .accent{stroke:#ff9a3d}
+.home .top .mark .accent{stroke:#8c9cff}
 .home .top nav a.lang{border-color:#ffffff66;color:#fff}
 .home .top nav a.lang:hover{background:#ffffff22}
 .home .top a:focus-visible,.home a:focus-visible{outline:3px solid #ffd24a;outline-offset:3px;border-radius:6px}
