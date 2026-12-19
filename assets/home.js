@@ -14,9 +14,15 @@
 	var hero = document.querySelector(".hero-bold");
 	if (!("IntersectionObserver" in window)) {
 		[].forEach.call(document.querySelectorAll(".reveal"), function (e) { e.classList.add("in"); });
+		if (top) top.classList.add("named");
 		return;
 	}
 	if (hero) new IntersectionObserver(function (es) { hero.classList.toggle("paused", !es[0].isIntersecting); }).observe(hero);
+	// The hero heading is the studio name: show the name in the bar only once the heading is out of sight.
+	var h1 = document.querySelector(".hero-bold h1");
+	if (h1 && top) new IntersectionObserver(function (es) {
+		top.classList.toggle("named", !es[0].isIntersecting && es[0].boundingClientRect.top < 0);
+	}, { rootMargin: "-" + top.offsetHeight + "px 0px 0px 0px" }).observe(h1);
 	// The hero drift is very slow, so pausing it while the page scrolls is not
 	// visible, and it frees the browser to draw the scroll.
 	var mv = false, t = 0;
