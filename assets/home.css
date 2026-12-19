@@ -9,10 +9,10 @@ body.home{--hbg:#0b0e14;--hmuted:#b4bccb;--ease:cubic-bezier(.2,.7,.2,1);backgro
 .home .top .brand,.home .top nav a{color:#fff}
 .home .top nav a{opacity:.9}.home .top nav a:hover{opacity:1;color:#fff}
 .home .top .mark .accent{stroke:#8c9cff}
-/* the hero heading is the studio name, so the bar shows it only after the heading scrolls away */
-.js .home .top .brand{opacity:0;visibility:hidden;transition:opacity .4s ease,visibility 0s linear .4s}
-.js .home .top.named .brand{opacity:1;visibility:visible;transition:opacity .4s ease}
-@media (prefers-reduced-motion:reduce){.js .home .top .brand,.js .home .top.named .brand{transition:none}}
+/* the hero heading is the studio name, so the bar shows it only after the heading scrolls away (hidden from the first paint; a noscript style in the page shows it without home.js) */
+.home .top .brand{opacity:0;visibility:hidden;transition:opacity .4s ease,visibility 0s linear .4s}
+.home .top.named .brand{opacity:1;visibility:visible;transition:opacity .4s ease}
+@media (prefers-reduced-motion:reduce){.home .top .brand,.home .top.named .brand{transition:none}}
 .home .top nav a.lang{border-color:#ffffff66;color:#fff}
 .home .top nav a.lang:hover{background:#ffffff22}
 /* phones: Contact replaces Games in the bar (home only), the language button says FR or EN, and the gaps tighten so the bar stays on one line once the name fades in */
