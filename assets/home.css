@@ -128,7 +128,8 @@ body.home{--hbg:#0b0e14;--hmuted:#b4bccb;--ease:cubic-bezier(.2,.7,.2,1);backgro
 .dark-band .hcontact .actions{margin:0}
 .dark-band .hcontact .btn{background:#fff;color:#10131a;border:0}
 .dark-band .hcontact .btn.discord{background:#5865f2;color:#fff}
-.home footer.site{margin-top:0}
+/* the home page is dark in light mode too, so its footer always uses the dark-mode text colours (style.css) */
+.home footer.site{margin-top:0;--fg:#e9ebee;--muted:#9aa3af;--line:#262c34;--accent:#97a6ff}
 
 @media(max-width:820px){
  .hstage,.hstage.flip{grid-template-columns:1fr;padding:100px 20px 90px}.hstage.flip .copy{order:0}
