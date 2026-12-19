@@ -1,6 +1,6 @@
 # Roadmap: studio website
 
-Last update: 2026-12-18 (YarnToss and Whiskers Cafe guides).
+Last update: 2026-12-19 (footer "Other projects" column, Chess Analyzer).
 
 Status keys: `[ ]` open, `[~]` in work. Delete an item when it is done. Git history keeps the record.
 
@@ -8,7 +8,9 @@ Rules: Jay approves every push to the live site. Everything is in English and Fr
 
 ## Next
 
-- [~] Guides (search content): each guide lives in `guides/<slug>/` and `fr/guides/<slug>/`, is in the sitemap, and is listed on the hub (`/guides/`, `/fr/guides/`). The only site link to the hub is the footer "Guides" link. Never link comparison guides (ones that name other studios' games) from the home page or game pages; guides only about our games may be linked from their game page. Loaf Logic stays first on the hub. After each new guide, submit its URL in Google Search Console and Bing Webmaster Tools.
+- [~] Chess Analyzer: live at https://chess.fourcornersgames.ca since 2026-12-19, and the footer "Other projects" column links to it. To do: submit chess.fourcornersgames.ca in Google Search Console and Bing Webmaster Tools.
+- [ ] Decide whether to drop the Bolt Bucket line from the home page now that the footer links to Bolt Bucket on every page (it was added 2026-12-16 to connect the two sites for search).
+- [~] Guides (search content): each guide lives in `guides/<slug>/` and `fr/guides/<slug>/`, is in the sitemap, and is listed on the hub (`/guides/`, `/fr/guides/`). The only site link to the hub is the footer "Guides" link (in the "Other projects" column since 2026-12-19, still on every page). Never link comparison guides (ones that name other studios' games) from the home page or game pages; guides only about our games may be linked from their game page. Loaf Logic stays first on the hub. After each new guide, submit its URL in Google Search Console and Bing Webmaster Tools.
 - [ ] Whiskers Cafe guide: add the Google Play link (`ca.fourcornersgames.catcafe`) when the listing is public. It links only to `/catcafe/` now.
 - [ ] Next guides: Loaf Logic-only articles (for example "A cat puzzle game without timers or pressure"). Jay picks the topic.
 - [ ] Between 2026-12-25 and 2027-01-01: repeat the ChatGPT genre searches for Loaf Logic, YarnToss and Whiskers Cafe, and compare with the first test.

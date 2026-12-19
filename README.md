@@ -46,6 +46,15 @@ marked `noindex` (the redirect stubs). New pages need a `<title>`, a
 Fonts and images are all self-hosted, so visiting the site never contacts a
 third party (the privacy policies rely on that).
 
+## Chess Analyzer (2026-12-19)
+
+Chess Analyzer, a free chess game review (Stockfish runs in the visitor's
+browser), is its own site: https://chess.fourcornersgames.ca, on Firebase
+Hosting (project `fcg-chess`). Code, privacy pages and deploy are in its repo
+(`FourCornersGames/Chess`). It has no accounts and no cookies. This site only
+links to it (footer "Other projects") and mentions it on the website privacy
+page (`cookies.html`, `fr/temoins.html`). Do not add Chess Analyzer pages here.
+
 ## Bolt Bucket moved (2026-11-17)
 
 Bolt Bucket (it was called Shop Hand) no longer lives in this repo. It is its own site:
@@ -74,8 +83,10 @@ add a consent prompt that is off by default. `/refunds.html` (and
 change both if the terms change. Both are linked from every page's footer
 (Policies column) and from each game page's Help & legal section.
 
-The footer has four columns: the brand, Games (the three game pages),
-Policies and Studio. Each game's own privacy policy, terms and deletion page
+The footer has five columns: the brand, Games (the game pages), Other
+projects (Guides, Chess Analyzer, Bolt Bucket), Policies and Studio. The Guides
+link stays in the footer on every page: it is the hub's sitewide internal link
+(search visibility), so don't move it behind another page. Each game's own privacy policy, terms and deletion page
 are linked from that game's page (top bar and Help & legal), not from the
 footer.
 
