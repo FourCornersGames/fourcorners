@@ -18,11 +18,20 @@
 		return;
 	}
 	if (hero) new IntersectionObserver(function (es) { hero.classList.toggle("paused", !es[0].isIntersecting); }).observe(hero);
-	// The hero heading is the studio name: show the name in the bar only once the heading is out of sight.
-	var h1 = document.querySelector(".hero-bold h1");
+	// The hero heading and the footer both show the studio name: show the name
+	// in the bar only between them, so it is never on screen twice.
+	var h1 = document.querySelector(".hero-bold h1"), foot = document.querySelector("footer.site .brand");
+	var past = false, low = false;
+	function named() { top.classList.toggle("named", past && !low); }
+	var below = { rootMargin: "-" + (top ? top.offsetHeight : 0) + "px 0px 0px 0px" };
 	if (h1 && top) new IntersectionObserver(function (es) {
-		top.classList.toggle("named", !es[0].isIntersecting && es[0].boundingClientRect.top < 0);
-	}, { rootMargin: "-" + top.offsetHeight + "px 0px 0px 0px" }).observe(h1);
+		past = !es[0].isIntersecting && es[0].boundingClientRect.top < 0;
+		named();
+	}, below).observe(h1);
+	if (foot && top) new IntersectionObserver(function (es) {
+		low = es[0].isIntersecting || es[0].boundingClientRect.top < 0;
+		named();
+	}, below).observe(foot);
 	// The hero drift is very slow, so pausing it while the page scrolls is not
 	// visible, and it frees the browser to draw the scroll.
 	var mv = false, t = 0;
