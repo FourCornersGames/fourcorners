@@ -7,7 +7,8 @@
  * The one thing it writes: dev grants (grants/{uid}), coins and Sprinkles
  * given or taken on a player's page. The save itself is never edited here:
  * the game keeps the phone's copy over a web edit of saves/{uid}. grants/{uid}
- * holds running totals ({coins, sprinkles, note, by, at}); the game reads it
+ * holds running totals ({coins, sprinkles, note, message, by, at}; the message
+ * is shown to the player in place of "Enjoy!"); the game reads it
  * and takes in what its save hasn't yet (save field dev_grants), so a grant
  * lands once (Bakery docs/CLOUD_SAVE.md, "Dev grants").
  *
@@ -416,6 +417,8 @@ function grantTotals(save, gDoc) {
 		// Taken in, but still in the gift box: the player hasn't tapped Open.
 		box: { coins: Number(box.coins || 0), sprinkles: Number(box.sprinkles || 0) },
 		note: g.note || "",
+		message: g.message || "",
+		boxMessage: (Number(box.coins || 0) >= 0.5 || Number(box.sprinkles || 0) > 0) ? String(box.message || "") : "",
 		at: g.at || "",
 	};
 }
@@ -457,12 +460,16 @@ function grantCard(uid, save, gDoc) {
 			${row("sprinkles", "Sprinkles")}
 			<label for="g-note">Note</label>
 			<div><input id="g-note" type="text" maxlength="200" placeholder="Why (for us; the player never sees it)" style="width:100%"></div>
+			<label for="g-message">Message</label>
+			<div><input id="g-message" type="text" maxlength="150" placeholder="Enjoy!" style="width:100%">
+			<span class="hint">The player sees it when they open the gift, as typed. Empty says "Enjoy!" (in their language).</span></div>
 		</div>
 		<p class="muted small" id="g-preview"></p>
 		<div class="toolbar"><button class="btn small" id="g-give" type="button">Give</button></div>
 		<p class="muted small">Given coins and Sprinkles reach them as a gift box they open (with confetti). Taken ones go at once: out of an unopened gift first, then the wallet, never below 0.
 		"Now" is their last cloud save (uploaded every 5 minutes while open) plus any gift not opened yet. Coins keep coming in, so "Set to" lands close for coins, not exact.
-		Given in all: ${signed(t.given.coins)} coins, ${signed(t.given.sprinkles)} Sprinkles${t.at ? `, last ${esc(when(t.at))}` : ""}${t.note ? ` (${esc(t.note)})` : ""}.</p>
+		Given in all: ${signed(t.given.coins)} coins, ${signed(t.given.sprinkles)} Sprinkles${t.at ? `, last ${esc(when(t.at))}` : ""}${t.note ? ` (${esc(t.note)})` : ""}.${t.message ? ` Last message: "${esc(t.message)}".` : ""}
+		${t.boxMessage ? `<br>Message on their unopened gift: "${esc(t.boxMessage)}".` : ""}</p>
 	</div>`;
 }
 
@@ -491,7 +498,9 @@ function wireGrant(uid, save, gDoc) {
 		const dc = delta("coins"), ds = delta("sprinkles");
 		if (Number.isNaN(dc) || Number.isNaN(ds)) return toast("Type whole numbers.", true);
 		if (dc === 0 && ds === 0) return toast("Nothing to give.", true);
-		if (!confirm(`Give this player ${signed(dc)} coins and ${signed(ds)} Sprinkles?`)) return;
+		const message = $("#g-message").value.trim().slice(0, 150);
+		if (message && dc <= 0 && ds <= 0) return toast("A message goes with a gift: give some coins or Sprinkles too.", true);
+		if (!confirm(`Give this player ${signed(dc)} coins and ${signed(ds)} Sprinkles?${message ? `\nMessage: "${message}"` : ""}`)) return;
 		btn.disabled = true;
 		try {
 			// Running totals, so the game takes in each grant once. The precondition
@@ -501,6 +510,9 @@ function wireGrant(uid, save, gDoc) {
 					coins: { doubleValue: t.given.coins + dc },
 					sprinkles: { integerValue: String(t.given.sprinkles + ds) },
 					note: { stringValue: $("#g-note").value.trim().slice(0, 200) },
+					// For the player, in place of "Enjoy!". Left out when empty, so
+					// the write works under rules from before messages.
+					...(message ? { message: { stringValue: message } } : {}),
 					by: { stringValue: auth.uid },
 				} },
 				updateTransforms: [{ fieldPath: "at", setToServerValue: "REQUEST_TIME" }],
