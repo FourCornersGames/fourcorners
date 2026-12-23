@@ -29,6 +29,10 @@ each links to its other-language twin.
 /fr/idleadventure/     French game page
 /fr/idleadventure/confidentialite.html, conditions.html, supprimer-compte.html
 /idleadventure/img/    Pocket Quest art (webp), made from the game's own original art
+/primaldawn/           Primal Dawn (in testing): text-only page, noindex, not linked from the home page yet
+/primaldawn/privacy.html, terms.html, delete-account.html
+/fr/primaldawn/        its French twin
+/fr/primaldawn/confidentialite.html, conditions.html, supprimer-compte.html
 /assets/fonts/         self-hosted Host Grotesk (night pages), Lato (studio) and Baloo 2 (YarnToss), with their OFL licences
 /assets/night/         the night design: home page and the three released games' pages (see below)
 /brand/                logo files and the logo animation script
@@ -144,6 +148,9 @@ were the YarnToss legal pages before they moved under `/yarntoss/`. Shipped
 game builds (`scripts/legal_links.gd` in YarnToss) and the Play Console
 listing may still point at them, so they stay as small redirect pages
 (meta refresh + JS that keeps any `#fragment`). Never delete them.
+
+The three `/cardgame/` pages and their `/fr/cardgame/` twins are the same kind of
+stub: they lead to `/primaldawn/`. Test builds of the game open them. Keep them.
 
 ## Each game has its own legal pages
 
