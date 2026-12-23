@@ -29,7 +29,8 @@ each links to its other-language twin.
 /fr/idleadventure/     French game page
 /fr/idleadventure/confidentialite.html, conditions.html, supprimer-compte.html
 /idleadventure/img/    Pocket Quest art (webp), made from the game's own original art
-/assets/fonts/         self-hosted Lato (studio) and Baloo 2 (YarnToss), with their OFL licences
+/assets/fonts/         self-hosted Host Grotesk (night pages), Lato (studio) and Baloo 2 (YarnToss), with their OFL licences
+/assets/night/         the night design: home page and the three released games' pages (see below)
 /brand/                logo files and the logo animation script
 /404.html
 /robots.txt            allows everything, points to the sitemap
@@ -45,6 +46,27 @@ marked `noindex` (the redirect stubs). New pages need a `<title>`, a
 
 Fonts and images are all self-hosted, so visiting the site never contacts a
 third party (the privacy policies rely on that).
+
+## Night design (2026-12-23)
+
+The home page and the YarnToss, Whiskers Cafe and Loaf Logic pages, in both languages, use the night
+design in `/assets/night/`. They don't load `style.css` or `site.js`; every other page still does.
+
+- `home.css`, `home.js`: the home page. `home.js` draws the intersection with three.js
+  (`three.min.js`, r160, MIT, self-hosted). Scrolling moves the camera between the key frames in `K`,
+  one corner per game, and "Meet <game>" flies into that corner's screen before its page opens.
+- `game.css`, `game.js`: the game pages. The first pictures in `.dev` are in the same order as `SHOT` in
+  `home.js`, so the page opens on the gameplay you flew into. Change both together.
+- **Without 3D**, `home.js` adds `no3d` and `home.css` shows `img/still-*.webp`. With scripts off,
+  `noscript.css` does the same. With reduced motion, nothing moves by itself.
+- `img/bg-*.webp` (each corner without its screen, `-m` for phones) and `img/still-*.webp` are renders of
+  the home scene. Remake them if the scene changes.
+- `img/` and `img/fr/` screenshots are cropped from the App Store listings (English and French). Swap in
+  the original captures if you have them.
+- After changing a css or js file here, raise its `?v=` date in all eight pages.
+- ToppleBLOBS is on the home page as "coming soon" and has no page yet; its button goes to Discord. Its
+  giraffe is a real level from the game. Pocket Quest is not on the home page (it isn't releasing soon),
+  but its pages stay up.
 
 ## Chess Analyzer (2026-12-19)
 
@@ -124,7 +146,7 @@ account-deletion page if it has accounts. To add a game:
 3. Add a `.theme-<game>` block in `style.css` (colours and display font, plus
    the game-page tokens `--pop`, `--ink`, `--go`, `--go-shade`) and put it on
    each page's `<body>`.
-4. Add the game to the Games section of both home pages and to the Games
+4. Add the game to both home pages (a corner in `assets/night/home.js`) and to the Games
    column of every page's footer, and add it to the refund policy and the website privacy page's list
    of games (both languages).
 
@@ -135,10 +157,11 @@ Firebase project `catcafe-97a16`). If the name changes, change the page text,
 not the `/catcafe/` URLs: the Play Console and the game's Google sign-in screen
 link to them. Its legal pages already describe rewarded ads (AdMob) and Google
 Play purchases (Sprinkles, No Ads, Bakery Club), which the game adds in its M4
-milestone; update them if what ships differs. There is no store listing art
-yet: `catcafe/img/` is the app icon, characters and the village picture from
-`assets/art/` in the game's repo, and `feature.webp` / `og.jpg` are made from
-them. Swap in real screenshots and the feature graphic once they exist.
+milestone; update them if what ships differs. It is out on
+Google Play and the App Store (December 2026). `catcafe/img/` is the app icon,
+characters and the village picture from `assets/art/` in the game's repo, and
+`feature.webp` / `og.jpg` are made from them; its store screenshots are in
+`assets/night/img/`.
 
 ## Pocket Quest
 

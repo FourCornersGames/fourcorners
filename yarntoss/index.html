@@ -17,12 +17,10 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/assets/fonts/lato-semibold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/baloo2.woff2" as="font" type="font/woff2" crossorigin>
-<meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#161a20" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="/style.css?v=2026-12-19a">
-<script src="/assets/site.js" defer></script>
+<meta name="theme-color" content="#061718">
+<link rel="preload" href="/assets/fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/night/game.css?v=2026-12-23">
+<script src="/assets/night/game.js?v=2026-12-23" defer></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -52,95 +50,83 @@
 }
 </script>
 </head>
-<body class="theme-yarntoss">
+<body class="yarntoss">
 <a class="skip" href="#main">Skip to content</a>
-<header class="top"><div class="bar">
-	<a class="brand" href="/"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><path d="M8 34V14a6 6 0 0 1 6-6H34"/><path d="M66 8H86a6 6 0 0 1 6 6V34"/><path class="accent" d="M92 66V86a6 6 0 0 1-6 6H66"/><path d="M34 92H14a6 6 0 0 1-6-6V66"/></svg><span>Four Corners Games</span></a>
-	<nav>
-		<a class="keep" href="/#games">Games</a>
-		<a class="opt" href="/#about">About</a>
-		<a href="/#contact">Contact</a>
-		<a class="icon-link" href="https://discord.gg/KUQCcVvUfH" aria-label="Discord" title="Discord"><svg viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M433.7 91a416.5 416.5 0 0 0-105.6-33.2c-4.6 8.2-9.9 19.3-13.5 28.1c-39.4-5.9-78.4-5.9-117.1 0c-3.7-8.8-9.1-19.9-13.7-28.1c-37.1 6.4-72.6 17.7-105.7 33.3c-66.8 101-85 199.5-75.9 296.6c44.3 33.1 87.3 53.2 129.6 66.4c10.4-14.4 19.7-29.6 27.7-45.7c-15.3-5.8-29.9-13-43.7-21.3c3.7-2.7 7.2-5.6 10.7-8.5c84.2 39.4 175.8 39.4 259 0c3.5 2.9 7.1 5.8 10.7 8.5c-13.9 8.3-28.5 15.5-43.8 21.3c8 16 17.3 31.3 27.7 45.7c42.3-13.2 85.3-33.3 129.6-66.4c10.8-112.5-18-210.1-76-296.7M170.9 328c-25.3 0-46-23.6-46-52.4s20.3-52.4 46-52.4s46.5 23.6 46 52.4c.1 28.8-20.2 52.4-46 52.4m170.2 0c-25.3 0-46-23.6-46-52.4s20.3-52.4 46-52.4s46.5 23.6 46 52.4c0 28.8-20.3 52.4-46 52.4"/></svg></a>
-		<a class="lang" href="/fr/yarntoss/" lang="fr">Français</a>
-	</nav>
-</div></header>
-<nav class="subnav" aria-label="YarnToss pages"><div class="wrap"><a class="game" href="/yarntoss/"><img src="/yarntoss/img/icon.webp" alt="" width="26" height="26">YarnToss</a><a href="/yarntoss/" aria-current="page">Overview</a><a href="/yarntoss/privacy.html">Privacy Policy</a><a href="/yarntoss/terms.html">Terms of Service</a><a href="/yarntoss/delete-account.html">Delete your account</a></div></nav>
-<script>var c=document.querySelector(".subnav [aria-current]");if(c)c.parentNode.scrollLeft=c.offsetLeft-c.parentNode.clientWidth/2+c.offsetWidth/2;</script>
+<header><a class="logo" href="/#yarntoss"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><path class=on d="M8 34V14a6 6 0 0 1 6-6H34"/><path d="M66 8H86a6 6 0 0 1 6 6V34"/><path d="M34 92H14a6 6 0 0 1-6-6V66"/><path d="M92 66V86a6 6 0 0 1-6 6H66"/></svg>Four Corners</a><a class="opt" href="#how">How to play</a><a class="opt" href="#screens">Screenshots</a><a class="opt" href="#help">Help</a><a href="/fr/yarntoss/" lang="fr">Français</a></header>
+<div class="bg" aria-hidden="true"><picture><source media="(max-width:860px)" srcset="/assets/night/img/bg-yarntoss-m.webp"><img src="/assets/night/img/bg-yarntoss.webp" alt=""></picture></div>
 <main id="main">
-<section class="game-hero">
-	<div class="wrap">
-		<div>
-			<img class="icon" src="/yarntoss/img/icon.webp" width="84" height="84" alt="">
-			<h1 class="logo-title">Yarn Toss</h1>
-			<p class="tagline">Granny vs. the cats</p>
+<div class="play">
+	<div>
+		<section class="hero"><img class="icon" src="/yarntoss/img/icon.webp" alt=""><h1>YarnToss</h1>
+			<p class="tag">Granny vs. the cats</p>
 			<p class="lead">Granny just wants some peace and quiet, but her house is overrun by cats. Plant your slippers, aim your yarn and clear it room by room, from the living room to the attic, with a boss waiting at the end of each one.</p>
-			<div class="pills"><span class="pill live">Out now on Google Play and the App Store</span><span class="pill plain">Android &amp; iOS</span><span class="pill plain">English &amp; Français</span><span class="pill plain">No forced ads</span></div>
-			<div class="actions">
-				<a class="btn" href="https://play.google.com/store/apps/details?id=ca.fourcornersgames.yarntoss"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 6 3.5z"/></svg>Google Play</a>
-				<a class="btn" href="https://apps.apple.com/ca/app/yarntoss/id6834240456"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>App Store</a>
-				<a class="btn ghost" href="#screens">See it in action <span aria-hidden="true">↓</span></a>
-			</div>
-		</div>
-		<div class="stage">
-			<div class="phone"><img src="/yarntoss/img/shot-kitchen.webp" width="540" height="960" alt="YarnToss gameplay in the kitchen: Granny throwing yarn at cats"></div>
-			<img class="cat" src="/yarntoss/img/cat.webp" width="320" height="278" alt="">
-			<img class="yarn" src="/yarntoss/img/yarn.webp" width="120" height="141" alt="">
-		</div>
-	</div>
-</section>
-
-<div class="wrap">
-<section class="section">
-	<div class="section-head"><h2>How to play</h2><p>Tap to aim, Granny throws. The cats do the rest.</p></div>
-	<div class="features"><div class="feature"><span class="num">1</span><h3>Defend every room</h3><ul><li>Granny stands her ground while the cats close in: you aim, she throws.</li><li>Fight through the living room, kitchen, garage, yard, bedroom, bathroom, basement and attic.</li><li>Every room ends with a boss, like Sir Fluffington and the Drainpipe Demon.</li></ul></div><div class="feature"><span class="num">2</span><h3>Upgrade your yarn</h3><ul><li>Frosty yarn slows cats down.</li><li>Boomerang yarn pierces a whole line of cats and flies back.</li><li>Explosive yarn and Candy Shards add even more chaos.</li></ul></div><div class="feature"><span class="num">3</span><h3>Play your way</h3><ul><li>PLAY: a long run through the house with three lives. If you fall, Granny gets back up right where she fell.</li><li>Weekly Challenge: the same cats and the same cards for every player, one run a day, with a leaderboard that resets every Sunday night.</li><li>Achievements, outfits for Granny and cloud saves when you sign in.</li></ul></div></div>
-</section>
-
-<section class="section" id="screens">
-	<div class="section-head"><h2>Screenshots</h2><p>Eight rooms, a lot of cats.</p></div>
-	<div class="gallery" tabindex="0" role="region" aria-label="Screenshots"><figure><img src="/yarntoss/img/shot-kitchen.webp" width="540" height="960" loading="lazy" alt="The kitchen"><figcaption>The kitchen</figcaption></figure><figure><img src="/yarntoss/img/shot-boss.webp" width="540" height="960" loading="lazy" alt="Boss fight: Sir Fluffington"><figcaption>Boss fight: Sir Fluffington</figcaption></figure><figure><img src="/yarntoss/img/shot-yard.webp" width="540" height="960" loading="lazy" alt="The yard"><figcaption>The yard</figcaption></figure><figure><img src="/yarntoss/img/shot-menu.webp" width="540" height="960" loading="lazy" alt="Main menu"><figcaption>Main menu</figcaption></figure><figure><img src="/yarntoss/img/shot-shop.webp" width="540" height="960" loading="lazy" alt="The Run Shop"><figcaption>The Run Shop</figcaption></figure></div>
-</section>
-
-<section class="section">
-	<div class="band">
-		<img src="/yarntoss/img/granny-knitting.webp" width="400" height="456" loading="lazy" alt="Granny knitting, looking very determined">
-		<div><h2>No forced ads. Just Granny, her yarn, and far too many cats.</h2><p>YarnToss is out now on Google Play and the App Store. An ad only plays when you choose to watch one in exchange for an in-game reward.</p>
-		<div class="actions"><a class="btn discord" href="https://discord.gg/KUQCcVvUfH"><svg viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M433.7 91a416.5 416.5 0 0 0-105.6-33.2c-4.6 8.2-9.9 19.3-13.5 28.1c-39.4-5.9-78.4-5.9-117.1 0c-3.7-8.8-9.1-19.9-13.7-28.1c-37.1 6.4-72.6 17.7-105.7 33.3c-66.8 101-85 199.5-75.9 296.6c44.3 33.1 87.3 53.2 129.6 66.4c10.4-14.4 19.7-29.6 27.7-45.7c-15.3-5.8-29.9-13-43.7-21.3c3.7-2.7 7.2-5.6 10.7-8.5c84.2 39.4 175.8 39.4 259 0c3.5 2.9 7.1 5.8 10.7 8.5c-13.9 8.3-28.5 15.5-43.8 21.3c8 16 17.3 31.3 27.7 45.7c42.3-13.2 85.3-33.3 129.6-66.4c10.8-112.5-18-210.1-76-296.7M170.9 328c-25.3 0-46-23.6-46-52.4s20.3-52.4 46-52.4s46.5 23.6 46 52.4c.1 28.8-20.2 52.4-46 52.4m170.2 0c-25.3 0-46-23.6-46-52.4s20.3-52.4 46-52.4s46.5 23.6 46 52.4c0 28.8-20.3 52.4-46 52.4"/></svg>Join our Discord</a></div></div>
-	</div>
-</section>
-
-<section class="section" id="faq">
-	<div class="section-head"><h2>Frequently asked questions</h2></div>
-	<div class="features">
-		<div class="feature">
-			<h3>How do I move Granny?</h3>
-			<p>Granny stands her ground. Tap to aim her yarn. Try frosty yarn to slow the cats down or a boomerang to hit a whole line.</p>
-		</div>
-		<div class="feature">
-			<h3>Does YarnToss force me to watch ads?</h3>
-			<p>No. You can play for free without watching ads. You can choose to watch one for a reward. In-app purchases are optional.</p>
-		</div>
-		<div class="feature">
-			<h3>Can I play as a guest?</h3>
-			<p>Yes. You can play through the house without an account. Cloud saves and online leaderboards require an internet connection.</p>
+			<p class="go"><a class="full" href="https://play.google.com/store/apps/details?id=ca.fourcornersgames.yarntoss">Google Play</a><a class="full" href="https://apps.apple.com/ca/app/yarntoss/id6834240456">App Store</a></p>
+			<ul class="facts"><li>Android and iOS</li><li>English and French</li><li>No forced ads</li></ul></section>
+		<div id="how">
+		<section class="step"><img src="/assets/night/img/yarn-kitchen2.webp" alt="Defend every room" loading=lazy><h2>Defend every room</h2>
+			<ul>
+				<li>Granny stands her ground while the cats close in: you aim, she throws.</li>
+				<li>Fight through the living room, kitchen, garage, yard, bedroom, bathroom, basement and attic.</li>
+				<li>Every room ends with a boss, like Sir Fluffington and the Drainpipe Demon.</li>
+			</ul></section>
+		<section class="step"><img src="/assets/night/img/yarn-upgrade.webp" alt="Upgrade your yarn" loading=lazy><h2>Upgrade your yarn</h2>
+			<ul>
+				<li>Frosty yarn slows cats down.</li>
+				<li>Boomerang yarn pierces a whole line of cats and flies back.</li>
+				<li>Explosive yarn and Candy Shards add even more chaos.</li>
+			</ul></section>
+		<section class="step"><img src="/assets/night/img/yarn-board.webp" alt="Play your way" loading=lazy><h2>Play your way</h2>
+			<ul>
+				<li>Play a long run through the house with three lives. If you fall, Granny gets back up right where she fell.</li>
+				<li>Weekly Challenge: the same cats and the same cards for every player, one run a day, with a leaderboard that resets every Sunday night.</li>
+				<li>Achievements, outfits for Granny and cloud saves when you sign in.</li>
+			</ul></section>
 		</div>
 	</div>
-</section>
-
-<section class="section" id="help">
-	<div class="section-head"><h2>Help &amp; legal</h2><p>Everything about your account and your information.</p></div>
-	<div class="links"><a href="/yarntoss/privacy.html"><b>Privacy Policy</b><span>What we collect and why.</span></a><a href="/yarntoss/terms.html"><b>Terms of Service</b><span>The rules for playing YarnToss.</span></a><a href="/yarntoss/delete-account.html"><b>Delete your account</b><span>How to delete your account and data.</span></a><a href="/refunds.html"><b>Refund policy</b><span>How to get your money back for a purchase.</span></a><a href="mailto:support@fourcornersgames.ca"><b>Contact support</b><span>Questions, bugs or feedback.</span></a></div>
-</section>
+	<div class="pin"><div class="dev" data-hero="3">
+		<img src="/yarntoss/img/shot-yard.webp" alt="YarnToss gameplay in the yard" class="on">
+		<img src="/yarntoss/img/shot-boss.webp" alt="Boss fight against Sir Fluffington">
+		<img src="/yarntoss/img/shot-kitchen.webp" alt="YarnToss gameplay in the kitchen">
+		<img src="/assets/night/img/yarn-kitchen2.webp" alt="Defend every room">
+		<img src="/assets/night/img/yarn-upgrade.webp" alt="Upgrade your yarn">
+		<img src="/assets/night/img/yarn-board.webp" alt="Play your way">
+	</div></div>
+</div>
+<div class="below">
+<section class="s" id="screens">
+	<div class="top"><div><h2>Screenshots</h2><p>Eight rooms, a lot of cats</p></div><div class="reelnav"><button aria-label="Previous screenshots"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button aria-label="Next screenshots"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
+	<div class="reel up" tabindex="0" role="region" aria-label="Screenshots">
+		<figure><img src="/assets/night/img/yarn-beast.webp" alt="Boss fight: The Basement Beast" loading=lazy><figcaption>Boss fight: The Basement Beast</figcaption></figure>
+		<figure><img src="/yarntoss/img/shot-yard.webp" alt="The yard" loading=lazy><figcaption>The yard</figcaption></figure>
+		<figure><img src="/yarntoss/img/shot-boss.webp" alt="Boss fight: Sir Fluffington" loading=lazy><figcaption>Boss fight: Sir Fluffington</figcaption></figure>
+		<figure><img src="/yarntoss/img/shot-kitchen.webp" alt="The kitchen" loading=lazy><figcaption>The kitchen</figcaption></figure>
+		<figure><img src="/assets/night/img/yarn-suit.webp" alt="A new outfit for Granny" loading=lazy><figcaption>A new outfit for Granny</figcaption></figure>
+		<figure><img src="/yarntoss/img/shot-shop.webp" alt="The Run Shop" loading=lazy><figcaption>The Run Shop</figcaption></figure>
+		<figure><img src="/yarntoss/img/shot-menu.webp" alt="Main menu" loading=lazy><figcaption>Main menu</figcaption></figure>
+	</div></section>
+<section class="band">
+	<div class="up"><h2>Just Granny, her yarn, and far too many cats.</h2><p>YarnToss is out now on Google Play and the App Store. An ad only plays when you choose to watch one in exchange for an in-game reward.</p><p class="go"><a class="full" href="https://play.google.com/store/apps/details?id=ca.fourcornersgames.yarntoss">Google Play</a><a class="full" href="https://apps.apple.com/ca/app/yarntoss/id6834240456">App Store</a><a href="https://discord.gg/KUQCcVvUfH">Join our Discord</a></p></div>
+	<div class="art up"><img class="sm" src="/yarntoss/img/cat.webp" alt="" loading="lazy"><img src="/yarntoss/img/granny-knitting.webp" alt="Granny knitting, looking very determined" loading=lazy></div></section>
+<section class="s two" id="help">
+	<div id="faq"><h2>Questions</h2>
+		<h3>How do I move Granny?</h3><p>Granny stands her ground. Tap to aim her yarn. Try frosty yarn to slow the cats down or a boomerang to hit a whole line.</p>
+		<h3>Does YarnToss force me to watch ads?</h3><p>No. You can play for free without watching ads. You can choose to watch one for a reward. In-app purchases are optional.</p>
+		<h3>Can I play as a guest?</h3><p>Yes. You can play through the house without an account. Cloud saves and online leaderboards require an internet connection.</p></div>
+	<div><h2>Help and legal</h2><ul>
+		<li><a href="/yarntoss/privacy.html"><b>Privacy Policy</b><span>What we collect and why.</span></a></li>
+		<li><a href="/yarntoss/terms.html"><b>Terms of Service</b><span>The rules for playing YarnToss.</span></a></li>
+		<li><a href="/yarntoss/delete-account.html"><b>Delete your account</b><span>How to delete your account and data.</span></a></li>
+		<li><a href="/refunds.html"><b>Refund policy</b><span>How to get your money back for a purchase.</span></a></li>
+		<li><a href="mailto:support@fourcornersgames.ca"><b>Contact support</b><span>support@fourcornersgames.ca</span></a></li></ul></div></section>
+<a class="next" href="/catcafe/"><img src="/assets/night/img/bg-catcafe.webp" alt="" loading="lazy"><div><span>Next corner</span><b>Whiskers Cafe</b></div></a>
 </div>
 </main>
-<footer class="site">
-	<div class="cols">
-		<div><a class="brand" href="/"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><path d="M8 34V14a6 6 0 0 1 6-6H34"/><path d="M66 8H86a6 6 0 0 1 6 6V34"/><path class="accent" d="M92 66V86a6 6 0 0 1-6 6H66"/><path d="M34 92H14a6 6 0 0 1-6-6V66"/></svg><span>Four Corners Games</span></a><p>A small independent game studio in Quebec, Canada.</p></div>
-		<div><h3>Games</h3><ul><li><a href="/yarntoss/">YarnToss</a></li><li><a href="/catcafe/">Whiskers Cafe</a></li><li><a href="/loaflogic/">Loaf Logic</a></li><li><a href="/idleadventure/">Pocket Quest</a></li></ul></div>
-		<div><h3>Other projects</h3><ul><li><a href="/guides/">Guides</a></li><li><a href="https://chess.fourcornersgames.ca/">Chess Analyzer</a></li><li><a href="https://boltbucket.fourcornersgames.ca/">Bolt Bucket</a></li></ul></div>
-		<div><h3>Policies</h3><ul><li><a href="/cookies.html">Website privacy &amp; cookies</a></li><li><a href="/refunds.html">Refund policy</a></li></ul></div>
-		<div><h3>Studio</h3><ul><li><a href="/#about">About</a></li><li><a href="/#contact">Contact</a></li><li><a href="/support.html">Tip the studio</a></li><li><a href="https://discord.gg/KUQCcVvUfH">Discord</a></li><li><a href="mailto:support@fourcornersgames.ca">support@fourcornersgames.ca</a></li></ul></div>
-	</div>
-	<div class="base"><div><span>&copy; 2026 Four Corners Games (Four Corners G.P.) · Quebec, Canada</span><small class="tm">Google Play is a trademark of Google LLC. App Store is a service mark of Apple Inc.</small></div><a href="/fr/yarntoss/" lang="fr">Français</a></div>
-</footer>
+<footer id="contact"><div>
+	<div class="hi"><h2>Say hello.</h2><p>A small independent game studio in Quebec, Canada. We read every message.</p><p class="go"><a class="full" href="mailto:support@fourcornersgames.ca">support@fourcornersgames.ca</a><a href="https://discord.gg/KUQCcVvUfH">Join us on Discord</a></p></div>
+	<div><h3>Games</h3><ul><li><a href="/yarntoss/">YarnToss</a></li><li><a href="/catcafe/">Whiskers Cafe</a></li><li><a href="/loaflogic/">Loaf Logic</a></li><li><a href="/#toppleblobs">ToppleBLOBS</a></li></ul></div>
+	<div><h3>Other projects</h3><ul><li><a href="/guides/">Guides</a></li><li><a href="https://chess.fourcornersgames.ca/">Chess Analyzer</a></li><li><a href="https://boltbucket.fourcornersgames.ca/">Bolt Bucket</a></li></ul></div>
+	<div><h3>Studio</h3><ul><li><a href="/#about">About</a></li><li><a href="/support.html">Tip the studio</a></li><li><a href="/cookies.html">Website privacy &amp; cookies</a></li><li><a href="/refunds.html">Refund policy</a></li></ul></div>
+	<small>© 2026 Four Corners Games (Four Corners G.P.) · Quebec, Canada<br>Google Play is a trademark of Google LLC. App Store is a service mark of Apple Inc.</small>
+</div></footer>
 </body>
 </html>

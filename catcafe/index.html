@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Whiskers Cafe — Cozy idle cat cafe game for Android</title>
 <link rel="canonical" href="https://fourcornersgames.ca/catcafe/">
-<meta name="description" content="Bake croissants, brew coffee and hire cats to run your cafe while you’re away. Whiskers Cafe is a cozy idle game in development for Android.">
+<meta name="description" content="Bake croissants, brew coffee and hire cats to run your cafe while you’re away. Whiskers Cafe is a cozy idle game for Android and iPhone.">
 <meta property="og:title" content="Whiskers Cafe — Cozy idle cat cafe game for Android">
-<meta property="og:description" content="Bake croissants, brew coffee and hire cats to run your cafe while you’re away. Whiskers Cafe is a cozy idle game in development for Android.">
+<meta property="og:description" content="Bake croissants, brew coffee and hire cats to run your cafe while you’re away. Whiskers Cafe is a cozy idle game for Android and iPhone.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://fourcornersgames.ca/catcafe/">
 <meta property="og:image" content="https://fourcornersgames.ca/catcafe/img/og.jpg?v=4">
@@ -17,12 +17,10 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/assets/fonts/lato-semibold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/baloo2.woff2" as="font" type="font/woff2" crossorigin>
-<meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#161a20" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="/style.css?v=2026-12-19a">
-<script src="/assets/site.js" defer></script>
+<meta name="theme-color" content="#170a1f">
+<link rel="preload" href="/assets/fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/night/game.css?v=2026-12-23">
+<script src="/assets/night/game.js?v=2026-12-23" defer></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -30,10 +28,11 @@
   "name": "Whiskers Cafe",
   "url": "https://fourcornersgames.ca/catcafe/",
   "image": "https://fourcornersgames.ca/catcafe/img/og.jpg?v=4",
-  "description": "Bake croissants, brew coffee and hire cats to run your cafe while you’re away. Whiskers Cafe is a cozy idle game in development for Android.",
+  "description": "Bake croissants, brew coffee and hire cats to run your cafe while you’re away. Whiskers Cafe is a cozy idle game for Android and iPhone.",
   "genre": "Idle simulation",
   "gamePlatform": [
-    "Android"
+    "Android",
+    "iOS"
   ],
   "inLanguage": [
     "en",
@@ -43,103 +42,97 @@
     "@type": "Organization",
     "name": "Four Corners Games",
     "url": "https://fourcornersgames.ca/"
-  }
+  },
+  "sameAs": [
+    "https://play.google.com/store/apps/details?id=ca.fourcornersgames.catcafe",
+    "https://apps.apple.com/ca/app/whiskers-cafe/id6834547266"
+  ]
 }
 </script>
 </head>
-<body class="theme-catcafe">
+<body class="catcafe">
 <a class="skip" href="#main">Skip to content</a>
-<header class="top"><div class="bar">
-	<a class="brand" href="/"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><path d="M8 34V14a6 6 0 0 1 6-6H34"/><path d="M66 8H86a6 6 0 0 1 6 6V34"/><path class="accent" d="M92 66V86a6 6 0 0 1-6 6H66"/><path d="M34 92H14a6 6 0 0 1-6-6V66"/></svg><span>Four Corners Games</span></a>
-	<nav>
-		<a class="keep" href="/#games">Games</a>
-		<a class="opt" href="/#about">About</a>
-		<a href="/#contact">Contact</a>
-		<a class="icon-link" href="https://discord.gg/KUQCcVvUfH" aria-label="Discord" title="Discord"><svg viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M433.7 91a416.5 416.5 0 0 0-105.6-33.2c-4.6 8.2-9.9 19.3-13.5 28.1c-39.4-5.9-78.4-5.9-117.1 0c-3.7-8.8-9.1-19.9-13.7-28.1c-37.1 6.4-72.6 17.7-105.7 33.3c-66.8 101-85 199.5-75.9 296.6c44.3 33.1 87.3 53.2 129.6 66.4c10.4-14.4 19.7-29.6 27.7-45.7c-15.3-5.8-29.9-13-43.7-21.3c3.7-2.7 7.2-5.6 10.7-8.5c84.2 39.4 175.8 39.4 259 0c3.5 2.9 7.1 5.8 10.7 8.5c-13.9 8.3-28.5 15.5-43.8 21.3c8 16 17.3 31.3 27.7 45.7c42.3-13.2 85.3-33.3 129.6-66.4c10.8-112.5-18-210.1-76-296.7M170.9 328c-25.3 0-46-23.6-46-52.4s20.3-52.4 46-52.4s46.5 23.6 46 52.4c.1 28.8-20.2 52.4-46 52.4m170.2 0c-25.3 0-46-23.6-46-52.4s20.3-52.4 46-52.4s46.5 23.6 46 52.4c0 28.8-20.3 52.4-46 52.4"/></svg></a>
-		<a class="lang" href="/fr/catcafe/" lang="fr">Français</a>
-	</nav>
-</div></header>
-<nav class="subnav" aria-label="Whiskers Cafe pages"><div class="wrap"><a class="game" href="/catcafe/"><img src="/catcafe/img/icon.webp?v=2" alt="" width="26" height="26">Whiskers Cafe</a><a href="/catcafe/" aria-current="page">Overview</a><a href="/catcafe/privacy.html">Privacy Policy</a><a href="/catcafe/terms.html">Terms of Service</a><a href="/catcafe/delete-account.html">Delete your account</a></div></nav>
-<script>var c=document.querySelector(".subnav [aria-current]");if(c)c.parentNode.scrollLeft=c.offsetLeft-c.parentNode.clientWidth/2+c.offsetWidth/2;</script>
+<header><a class="logo" href="/#catcafe"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><path d="M8 34V14a6 6 0 0 1 6-6H34"/><path class=on d="M66 8H86a6 6 0 0 1 6 6V34"/><path d="M34 92H14a6 6 0 0 1-6-6V66"/><path d="M92 66V86a6 6 0 0 1-6 6H66"/></svg>Four Corners</a><a class="opt" href="#how">How to play</a><a class="opt" href="#screens">Screenshots</a><a class="opt" href="#help">Help</a><a href="/fr/catcafe/" lang="fr">Français</a></header>
+<div class="bg" aria-hidden="true"><picture><source media="(max-width:860px)" srcset="/assets/night/img/bg-catcafe-m.webp"><img src="/assets/night/img/bg-catcafe.webp" alt=""></picture></div>
 <main id="main">
-<section class="game-hero">
-	<div class="wrap">
-		<div>
-			<img class="icon" src="/catcafe/img/icon.webp?v=2" width="84" height="84" alt="">
-			<h1 class="logo-title">Whiskers Cafe</h1>
-			<p class="tagline">A cozy cat cafe that never closes</p>
+<div class="play">
+	<div>
+		<section class="hero"><img class="icon" src="/catcafe/img/icon.webp?v=2" alt=""><h1>Whiskers Cafe</h1>
+			<p class="tag">A cozy cat cafe that never closes</p>
 			<p class="lead">Run a little cafe in a village full of cats. Bake croissants, brew coffee and hire helpers who keep the shop going, even while you’re away. Leave it open on your desk and watch your cafe grow.</p>
-			<div class="pills"><span class="pill dot">In production</span><span class="pill plain">Android</span><span class="pill plain">English &amp; Français</span></div>
-			<div class="actions">
-				<a class="btn" href="https://discord.gg/KUQCcVvUfH"><svg viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M433.7 91a416.5 416.5 0 0 0-105.6-33.2c-4.6 8.2-9.9 19.3-13.5 28.1c-39.4-5.9-78.4-5.9-117.1 0c-3.7-8.8-9.1-19.9-13.7-28.1c-37.1 6.4-72.6 17.7-105.7 33.3c-66.8 101-85 199.5-75.9 296.6c44.3 33.1 87.3 53.2 129.6 66.4c10.4-14.4 19.7-29.6 27.7-45.7c-15.3-5.8-29.9-13-43.7-21.3c3.7-2.7 7.2-5.6 10.7-8.5c84.2 39.4 175.8 39.4 259 0c3.5 2.9 7.1 5.8 10.7 8.5c-13.9 8.3-28.5 15.5-43.8 21.3c8 16 17.3 31.3 27.7 45.7c42.3-13.2 85.3-33.3 129.6-66.4c10.8-112.5-18-210.1-76-296.7M170.9 328c-25.3 0-46-23.6-46-52.4s20.3-52.4 46-52.4s46.5 23.6 46 52.4c.1 28.8-20.2 52.4-46 52.4m170.2 0c-25.3 0-46-23.6-46-52.4s20.3-52.4 46-52.4s46.5 23.6 46 52.4c0 28.8-20.3 52.4-46 52.4"/></svg>Follow along on Discord</a>
-				<a class="btn ghost" href="#how">How it plays <span aria-hidden="true">↓</span></a>
-			</div>
-		</div>
-		<div class="stage wide">
-			<div class="shopwin"><img src="/catcafe/img/village.webp" width="960" height="540" alt="The village in autumn, seen through the cafe’s front window"></div>
-			<img class="cat" src="/catcafe/img/chef.webp" width="130" height="170" alt="">
-			<img class="treat" src="/catcafe/img/croissant.webp" width="256" height="256" alt="">
-		</div>
-	</div>
-</section>
-
-<div class="wrap">
-<section class="section" id="how">
-	<div class="section-head"><h2>How it plays</h2><p>Tap to bake when you’re there. Your helpers handle it when you’re not.</p></div>
-	<div class="features"><div class="feature"><span class="num">1</span><h3>Bake and brew</h3><ul><li>Fill the display case with croissants, muffins, pies and more.</li><li>Brew coffee, lattes and cappuccinos to go with them.</li><li>Tap the oven to speed it up, then upgrade to a brick oven and beyond.</li></ul></div><div class="feature"><span class="num">2</span><h3>Hire helpers</h3><ul><li>Helper cats run the ovens and the coffee machine for you.</li><li>Your cafe keeps selling while the game is closed.</li><li>Come back to a Welcome Back card with what your helpers earned.</li></ul></div><div class="feature"><span class="num">3</span><h3>Make it yours</h3><ul><li>Decorate every wall, floor and window, and the shop gets cozier.</li><li>Open a lounge with café tables and a string quartet.</li><li>Earn stars, then open a second cafe at the harbor.</li></ul></div></div>
-</section>
-
-<section class="section" id="screens">
-	<div class="section-head"><h2>Screenshots</h2><p>A shop, a lounge and a lot of cats.</p></div>
-	<div class="shots"><figure><img src="/catcafe/img/shot-shop.webp" width="1280" height="720" loading="lazy" alt="The shop during the Lunch Rush: cats lined up at the registers, the display case and the takeout counter"><figcaption>The shop at lunch rush</figcaption></figure><figure><img src="/catcafe/img/shot-lounge.webp" width="1280" height="720" loading="lazy" alt="The lounge: a string quartet of cats on stage and customers at café tables"><figcaption>The lounge and its string quartet</figcaption></figure></div>
-</section>
-
-<section class="section" id="regulars">
-	<div class="section-head"><h2>Meet the regulars</h2><p>Some cats come back every day. Each one has a favourite.</p></div>
-	<div class="cast"><figure><img src="/catcafe/img/regular-pepper.webp?v=2" width="120" height="155" loading="lazy" alt="Marshal, a long-haired grey tabby"><figcaption><b>Marshal</b><span>Morning regular who never skips a croissant.</span></figcaption></figure><figure><img src="/catcafe/img/regular-earl-grey.webp" width="120" height="155" loading="lazy" alt="Earl Grey, a grey tabby in a top hat and monocle"><figcaption><b>Earl Grey</b><span>Very proper. Insists coffee is just tea in disguise.</span></figcaption></figure><figure><img src="/catcafe/img/regular-mochi.webp" width="120" height="155" loading="lazy" alt="Willow, a white cat with a pink bow"><figcaption><b>Willow</b><span>Sleepy artist who sketches the other customers.</span></figcaption></figure><figure><img src="/catcafe/img/regular-abby.webp" width="120" height="155" loading="lazy" alt="Abby, a grey-brown tabby with green eyes"><figcaption><b>Abby</b><span>Gossip with an opinion on everything.</span></figcaption></figure><figure><img src="/catcafe/img/regular-sir-pounce.webp" width="120" height="155" loading="lazy" alt="Oliver, a black-and-white cat in a red bow tie"><figcaption><b>Oliver</b><span>Retired knight. Tips grandly but hates waiting.</span></figcaption></figure><figure><img src="/catcafe/img/regular-captain-whiskers.webp" width="120" height="155" loading="lazy" alt="Captain Whiskers, a brown cat in a captain’s hat and eye patch"><figcaption><b>Captain Whiskers</b><span>Retired sea captain who tells the same story every visit.</span></figcaption></figure></div>
-</section>
-
-<section class="section">
-	<div class="band">
-		<img src="/catcafe/img/golden-cat.webp" width="120" height="155" loading="lazy" alt="The Golden Cat, sparkling">
-		<div><h2>Keep it open on your desk. Something sparkly might stop by.</h2><p>Whiskers Cafe is in production.</p>
-		<div class="actions"><a class="btn discord" href="https://discord.gg/KUQCcVvUfH"><svg viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M433.7 91a416.5 416.5 0 0 0-105.6-33.2c-4.6 8.2-9.9 19.3-13.5 28.1c-39.4-5.9-78.4-5.9-117.1 0c-3.7-8.8-9.1-19.9-13.7-28.1c-37.1 6.4-72.6 17.7-105.7 33.3c-66.8 101-85 199.5-75.9 296.6c44.3 33.1 87.3 53.2 129.6 66.4c10.4-14.4 19.7-29.6 27.7-45.7c-15.3-5.8-29.9-13-43.7-21.3c3.7-2.7 7.2-5.6 10.7-8.5c84.2 39.4 175.8 39.4 259 0c3.5 2.9 7.1 5.8 10.7 8.5c-13.9 8.3-28.5 15.5-43.8 21.3c8 16 17.3 31.3 27.7 45.7c42.3-13.2 85.3-33.3 129.6-66.4c10.8-112.5-18-210.1-76-296.7M170.9 328c-25.3 0-46-23.6-46-52.4s20.3-52.4 46-52.4s46.5 23.6 46 52.4c.1 28.8-20.2 52.4-46 52.4m170.2 0c-25.3 0-46-23.6-46-52.4s20.3-52.4 46-52.4s46.5 23.6 46 52.4c0 28.8-20.3 52.4-46 52.4"/></svg>Join our Discord</a></div></div>
-	</div>
-</section>
-
-<section class="section" id="faq">
-	<div class="section-head"><h2>Frequently asked questions</h2></div>
-	<div class="features">
-		<div class="feature">
-			<h3>Can I play Whiskers Cafe yet?</h3>
-			<p>Whiskers Cafe is in development for Android. Follow along on our Discord for news about the game.</p>
-		</div>
-		<div class="feature">
-			<h3>What happens when I close the game?</h3>
-			<p>Your helpers keep selling coffee and pastries. When you return, a card shows how much your cafe earned while you were away.</p>
-		</div>
-		<div class="feature">
-			<h3>Will there be ads or purchases?</h3>
-			<p>You’ll be able to watch an ad for extra coins or a shorter wait. Both ads and in-app purchases will be optional.</p>
+			<p class="go"><a class="full" href="https://play.google.com/store/apps/details?id=ca.fourcornersgames.catcafe">Google Play</a><a class="full" href="https://apps.apple.com/ca/app/whiskers-cafe/id6834547266">App Store</a></p>
+			<ul class="facts"><li>Android and iOS</li><li>English and French</li><li>Optional ads</li></ul></section>
+		<div id="how">
+		<section class="step"><img src="/assets/night/img/cafe-kitchen.webp" alt="Bake and brew" loading=lazy><h2>Bake and brew</h2>
+			<ul>
+				<li>Fill the display case with croissants, muffins, pies and more.</li>
+				<li>Brew coffee, lattes and cappuccinos to go with them.</li>
+				<li>Tap the oven to speed it up, then upgrade to a brick oven and beyond.</li>
+			</ul></section>
+		<section class="step"><img src="/assets/night/img/cafe-day.webp" alt="Hire helpers" loading=lazy><h2>Hire helpers</h2>
+			<ul>
+				<li>Helper cats run the ovens and the coffee machine for you.</li>
+				<li>Your cafe keeps selling while the game is closed.</li>
+				<li>Come back to a Welcome Back card with what your helpers earned.</li>
+			</ul></section>
+		<section class="step"><img src="/assets/night/img/cafe-decorate.webp" alt="Make it yours" loading=lazy><h2>Make it yours</h2>
+			<ul>
+				<li>Decorate every wall, floor and window, and the shop gets cozier.</li>
+				<li>Open a lounge with café tables and a string quartet.</li>
+				<li>Earn stars, then open a second cafe at the harbor.</li>
+			</ul></section>
 		</div>
 	</div>
-</section>
-
-<section class="section" id="help">
-	<div class="section-head"><h2>Help &amp; legal</h2><p>Everything about your account and your information.</p></div>
-	<div class="links"><a href="/catcafe/privacy.html"><b>Privacy Policy</b><span>What we collect and why.</span></a><a href="/catcafe/terms.html"><b>Terms of Service</b><span>The rules for playing Whiskers Cafe.</span></a><a href="/catcafe/delete-account.html"><b>Delete your account</b><span>How to delete your account and data.</span></a><a href="/refunds.html"><b>Refund policy</b><span>How to get your money back for a purchase.</span></a><a href="mailto:support@fourcornersgames.ca"><b>Contact support</b><span>Questions, bugs or feedback.</span></a></div>
-</section>
+	<div class="pin"><div class="dev" data-hero="2">
+		<img src="/catcafe/img/shot-shop.webp" alt="The shop during the Lunch Rush" class="on">
+		<img src="/catcafe/img/shot-lounge.webp" alt="The lounge, with a string quartet of cats on stage">
+		<img src="/assets/night/img/cafe-kitchen.webp" alt="Bake and brew">
+		<img src="/assets/night/img/cafe-day.webp" alt="Hire helpers">
+		<img src="/assets/night/img/cafe-decorate.webp" alt="Make it yours">
+	</div></div>
+</div>
+<div class="below">
+<section class="s" id="regulars"><h2>Meet the regulars</h2><p>Some cats come back every day. Each one has a favourite.</p>
+	<div class="cast">
+		<figure class="up" style="--i:0"><img src="/catcafe/img/regular-pepper.webp?v=2" alt="Marshal, a long-haired grey tabby" loading=lazy><figcaption><b>Marshal</b><span>Morning regular who never skips a croissant.</span></figcaption></figure>
+		<figure class="up" style="--i:1"><img src="/catcafe/img/regular-earl-grey.webp" alt="Earl Grey, a grey tabby in a top hat and monocle" loading=lazy><figcaption><b>Earl Grey</b><span>Very proper. Insists coffee is just tea in disguise.</span></figcaption></figure>
+		<figure class="up" style="--i:2"><img src="/catcafe/img/regular-mochi.webp" alt="Willow, a white cat with a pink bow" loading=lazy><figcaption><b>Willow</b><span>Sleepy artist who sketches the other customers.</span></figcaption></figure>
+		<figure class="up" style="--i:3"><img src="/catcafe/img/regular-abby.webp" alt="Abby, a grey-brown tabby with green eyes" loading=lazy><figcaption><b>Abby</b><span>Gossip with an opinion on everything.</span></figcaption></figure>
+		<figure class="up" style="--i:4"><img src="/catcafe/img/regular-sir-pounce.webp" alt="Oliver, a black-and-white cat in a red bow tie" loading=lazy><figcaption><b>Oliver</b><span>Retired knight. Tips grandly but hates waiting.</span></figcaption></figure>
+		<figure class="up" style="--i:5"><img src="/catcafe/img/regular-captain-whiskers.webp" alt="Captain Whiskers, a brown cat in a captain’s hat and eye patch" loading=lazy><figcaption><b>Captain Whiskers</b><span>Retired sea captain who tells the same story every visit.</span></figcaption></figure>
+	</div></section>
+<section class="s" id="screens">
+	<div class="top"><div><h2>Screenshots</h2><p>A shop, a lounge and a pier</p></div><div class="reelnav"><button aria-label="Previous screenshots"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button aria-label="Next screenshots"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
+	<div class="reel up" tabindex="0" role="region" aria-label="Screenshots">
+		<figure><img src="/assets/night/img/cafe-band.webp" alt="Tables, treats and a live band" loading=lazy><figcaption>Tables, treats and a live band</figcaption></figure>
+		<figure><img src="/assets/night/img/cafe-pier.webp" alt="Fishing off the pier" loading=lazy><figcaption>Fishing off the pier</figcaption></figure>
+		<figure><img src="/assets/night/img/cafe-night.webp" alt="The shop at night" loading=lazy><figcaption>The shop at night</figcaption></figure>
+		<figure><img src="/assets/night/img/cafe-day.webp" alt="The shop by day" loading=lazy><figcaption>The shop by day</figcaption></figure>
+		<figure><img src="/assets/night/img/cafe-fish.webp" alt="The Fish Book" loading=lazy><figcaption>The Fish Book</figcaption></figure>
+	</div></section>
+<section class="band">
+	<div class="up"><h2>Keep it open on your desk. Something sparkly might stop by.</h2><p>Whiskers Cafe is out now on Google Play and the App Store.</p><p class="go"><a class="full" href="https://play.google.com/store/apps/details?id=ca.fourcornersgames.catcafe">Google Play</a><a class="full" href="https://apps.apple.com/ca/app/whiskers-cafe/id6834547266">App Store</a><a href="https://discord.gg/KUQCcVvUfH">Join our Discord</a></p></div>
+	<div class="art up"><img src="/catcafe/img/golden-cat.webp" alt="The Golden Cat, sparkling" loading=lazy></div></section>
+<section class="s two" id="help">
+	<div id="faq"><h2>Questions</h2>
+		<h3>Where can I play Whiskers Cafe?</h3><p>It’s out now on Google Play and the App Store, in English and French.</p>
+		<h3>What happens when I close the game?</h3><p>Your helpers keep selling coffee and pastries. When you return, a card shows how much your cafe earned while you were away.</p>
+		<h3>Are there ads or purchases?</h3><p>You can choose to watch an ad for extra coins or a shorter wait. Both ads and in-app purchases are optional.</p></div>
+	<div><h2>Help and legal</h2><ul>
+		<li><a href="/catcafe/privacy.html"><b>Privacy Policy</b><span>What we collect and why.</span></a></li>
+		<li><a href="/catcafe/terms.html"><b>Terms of Service</b><span>The rules for playing Whiskers Cafe.</span></a></li>
+		<li><a href="/catcafe/delete-account.html"><b>Delete your account</b><span>How to delete your account and data.</span></a></li>
+		<li><a href="/refunds.html"><b>Refund policy</b><span>How to get your money back for a purchase.</span></a></li>
+		<li><a href="mailto:support@fourcornersgames.ca"><b>Contact support</b><span>support@fourcornersgames.ca</span></a></li></ul></div></section>
+<a class="next" href="/loaflogic/"><img src="/assets/night/img/bg-loaf.webp" alt="" loading="lazy"><div><span>Next corner</span><b>Loaf Logic</b></div></a>
 </div>
 </main>
-<footer class="site">
-	<div class="cols">
-		<div><a class="brand" href="/"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><path d="M8 34V14a6 6 0 0 1 6-6H34"/><path d="M66 8H86a6 6 0 0 1 6 6V34"/><path class="accent" d="M92 66V86a6 6 0 0 1-6 6H66"/><path d="M34 92H14a6 6 0 0 1-6-6V66"/></svg><span>Four Corners Games</span></a><p>A small independent game studio in Quebec, Canada.</p></div>
-		<div><h3>Games</h3><ul><li><a href="/yarntoss/">YarnToss</a></li><li><a href="/catcafe/">Whiskers Cafe</a></li><li><a href="/loaflogic/">Loaf Logic</a></li><li><a href="/idleadventure/">Pocket Quest</a></li></ul></div>
-		<div><h3>Other projects</h3><ul><li><a href="/guides/">Guides</a></li><li><a href="https://chess.fourcornersgames.ca/">Chess Analyzer</a></li><li><a href="https://boltbucket.fourcornersgames.ca/">Bolt Bucket</a></li></ul></div>
-		<div><h3>Policies</h3><ul><li><a href="/cookies.html">Website privacy &amp; cookies</a></li><li><a href="/refunds.html">Refund policy</a></li></ul></div>
-		<div><h3>Studio</h3><ul><li><a href="/#about">About</a></li><li><a href="/#contact">Contact</a></li><li><a href="/support.html">Tip the studio</a></li><li><a href="https://discord.gg/KUQCcVvUfH">Discord</a></li><li><a href="mailto:support@fourcornersgames.ca">support@fourcornersgames.ca</a></li></ul></div>
-	</div>
-	<div class="base"><div><span>&copy; 2026 Four Corners Games (Four Corners G.P.) · Quebec, Canada</span><small class="tm">Google Play is a trademark of Google LLC. App Store is a service mark of Apple Inc.</small></div><a href="/fr/catcafe/" lang="fr">Français</a></div>
-</footer>
+<footer id="contact"><div>
+	<div class="hi"><h2>Say hello.</h2><p>A small independent game studio in Quebec, Canada. We read every message.</p><p class="go"><a class="full" href="mailto:support@fourcornersgames.ca">support@fourcornersgames.ca</a><a href="https://discord.gg/KUQCcVvUfH">Join us on Discord</a></p></div>
+	<div><h3>Games</h3><ul><li><a href="/yarntoss/">YarnToss</a></li><li><a href="/catcafe/">Whiskers Cafe</a></li><li><a href="/loaflogic/">Loaf Logic</a></li><li><a href="/#toppleblobs">ToppleBLOBS</a></li></ul></div>
+	<div><h3>Other projects</h3><ul><li><a href="/guides/">Guides</a></li><li><a href="https://chess.fourcornersgames.ca/">Chess Analyzer</a></li><li><a href="https://boltbucket.fourcornersgames.ca/">Bolt Bucket</a></li></ul></div>
+	<div><h3>Studio</h3><ul><li><a href="/#about">About</a></li><li><a href="/support.html">Tip the studio</a></li><li><a href="/cookies.html">Website privacy &amp; cookies</a></li><li><a href="/refunds.html">Refund policy</a></li></ul></div>
+	<small>© 2026 Four Corners Games (Four Corners G.P.) · Quebec, Canada<br>Google Play is a trademark of Google LLC. App Store is a service mark of Apple Inc.</small>
+</div></footer>
 </body>
 </html>

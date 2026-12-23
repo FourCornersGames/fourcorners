@@ -19,12 +19,10 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/assets/fonts/lato-semibold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/baloo2.woff2" as="font" type="font/woff2" crossorigin>
-<meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#161a20" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="/style.css?v=2026-12-19a">
-<script src="/assets/site.js" defer></script>
+<meta name="theme-color" content="#1b0d14">
+<link rel="preload" href="/assets/fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/night/game.css?v=2026-12-23">
+<script src="/assets/night/game.js?v=2026-12-23" defer></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -54,98 +52,82 @@
 }
 </script>
 </head>
-<body class="theme-ififits">
+<body class="loaflogic">
 <a class="skip" href="#main">Aller au contenu</a>
-<header class="top"><div class="bar">
-	<a class="brand" href="/fr/"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><path d="M8 34V14a6 6 0 0 1 6-6H34"/><path d="M66 8H86a6 6 0 0 1 6 6V34"/><path class="accent" d="M92 66V86a6 6 0 0 1-6 6H66"/><path d="M34 92H14a6 6 0 0 1-6-6V66"/></svg><span>Jeux Quatre Coins</span></a>
-	<nav>
-		<a class="keep" href="/fr/#games">Jeux</a>
-		<a class="opt" href="/fr/#about">À propos</a>
-		<a href="/fr/#contact">Nous joindre</a>
-		<a class="icon-link" href="https://discord.gg/KUQCcVvUfH" aria-label="Discord" title="Discord"><svg viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M433.7 91a416.5 416.5 0 0 0-105.6-33.2c-4.6 8.2-9.9 19.3-13.5 28.1c-39.4-5.9-78.4-5.9-117.1 0c-3.7-8.8-9.1-19.9-13.7-28.1c-37.1 6.4-72.6 17.7-105.7 33.3c-66.8 101-85 199.5-75.9 296.6c44.3 33.1 87.3 53.2 129.6 66.4c10.4-14.4 19.7-29.6 27.7-45.7c-15.3-5.8-29.9-13-43.7-21.3c3.7-2.7 7.2-5.6 10.7-8.5c84.2 39.4 175.8 39.4 259 0c3.5 2.9 7.1 5.8 10.7 8.5c-13.9 8.3-28.5 15.5-43.8 21.3c8 16 17.3 31.3 27.7 45.7c42.3-13.2 85.3-33.3 129.6-66.4c10.8-112.5-18-210.1-76-296.7M170.9 328c-25.3 0-46-23.6-46-52.4s20.3-52.4 46-52.4s46.5 23.6 46 52.4c.1 28.8-20.2 52.4-46 52.4m170.2 0c-25.3 0-46-23.6-46-52.4s20.3-52.4 46-52.4s46.5 23.6 46 52.4c0 28.8-20.3 52.4-46 52.4"/></svg></a>
-		<a class="lang" href="/loaflogic/" lang="en">English</a>
-	</nav>
-</div></header>
-<nav class="subnav" aria-label="Pages de Loaf Logic"><div class="wrap"><a class="game" href="/fr/loaflogic/"><img src="/assets/loaflogic/icon-192.webp" alt="" width="26" height="26">Loaf Logic</a><a href="/fr/loaflogic/" aria-current="page">Aperçu</a><a href="/fr/loaflogic/confidentialite.html">Politique de confidentialité</a><a href="/fr/loaflogic/conditions.html">Conditions d’utilisation</a><a href="/fr/loaflogic/supprimer-compte.html">Supprimer votre compte</a></div></nav>
-<script>var c=document.querySelector(".subnav [aria-current]");if(c)c.parentNode.scrollLeft=c.offsetLeft-c.parentNode.clientWidth/2+c.offsetWidth/2;</script>
+<header><a class="logo" href="/fr/#loaf"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><path d="M8 34V14a6 6 0 0 1 6-6H34"/><path d="M66 8H86a6 6 0 0 1 6 6V34"/><path d="M34 92H14a6 6 0 0 1-6-6V66"/><path class=on d="M92 66V86a6 6 0 0 1-6 6H66"/></svg>Quatre Coins</a><a class="opt" href="#how">Comment jouer</a><a class="opt" href="#screens">Captures d’écran</a><a class="opt" href="#help">Aide</a><a href="/loaflogic/" lang="en">English</a></header>
+<div class="bg" aria-hidden="true"><picture><source media="(max-width:860px)" srcset="/assets/night/img/bg-loaf-m.webp"><img src="/assets/night/img/bg-loaf.webp" alt=""></picture></div>
 <main id="main">
-<section class="game-hero">
-	<div class="wrap">
-		<div>
-			<h1 class="logo-title"><img src="/assets/loaflogic/logo.webp" width="1000" height="417" alt="Loaf Logic" style="width:min(360px,100%);height:auto"></h1>
-			<p class="tagline">Placez les chats dans la boîte</p>
+<div class="play">
+	<div>
+		<section class="hero"><img class="icon" src="/assets/night/img/l-icon.webp" alt=""><h1>Loaf Logic</h1>
+			<p class="tag">Placez les chats dans la boîte</p>
 			<p class="lead">Les chats sont les pièces. Rangez-les dans la boîte, remplissez chaque rangée et chaque colonne pour les effacer, et prenez votre temps : il n’y a pas de minuterie.</p>
-			<div class="pills"><span class="pill live">Disponible</span><span class="pill plain">Android &amp; iPhone</span><span class="pill plain">Gratuit avec pubs</span><span class="pill plain">Français &amp; English</span><span class="pill plain">Sans minuterie</span></div>
-			<div class="actions">
-				<a class="btn" href="https://play.google.com/store/apps/details?id=ca.fourcornersgames.ififits&amp;hl=fr_CA"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 6 3.5z"/></svg>Google Play</a>
-				<a class="btn" href="https://apps.apple.com/ca/app/loaf-logic/id6846600871?l=fr-CA"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>App Store</a>
-				<a class="btn ghost" href="#how">Comment on joue <span aria-hidden="true">↓</span></a>
-			</div>
-		</div>
-		<div class="stage">
-			<div class="phone"><img src="/assets/loaflogic/shots/menu-fr.webp" width="540" height="960" alt="Menu principal de Loaf Logic avec le bouton Jouer, Sans fin et Défi quotidien"></div>
-		</div>
-	</div>
-</section>
-
-<div class="wrap">
-<section class="section" id="how">
-	<div class="section-head"><h2>Comment on joue</h2><p>Choisissez un chat, placez-le dans la boîte, effacez les lignes.</p></div>
-	<div class="features"><div class="feature"><span class="num">1</span><h3>Rangez la boîte</h3><ul><li>Chaque chat a une forme différente. Placez-le là où il entre.</li><li>Remplissez une rangée ou une colonne complète pour l’effacer.</li><li>Atteignez l’objectif de chaque niveau pour gagner des étoiles.</li></ul></div><div class="feature"><span class="num">2</span><h3>Un casse-tête par jour</h3><ul><li>Jouez au Défi quotidien : un nouveau casse-tête chaque jour.</li><li>Jouez tous les jours pour bâtir une série.</li><li>Pas de minuterie. Prenez tout le temps que vous voulez.</li></ul></div><div class="feature"><span class="num">3</span><h3>Jouez à votre façon</h3><ul><li>Mode Sans fin : continuez de ranger et battez votre meilleur pointage.</li><li>Choisissez un thème de boîte qui vous plaît.</li><li>Gagnez des récompenses en jouant.</li></ul></div></div>
-</section>
-
-<section class="section" id="screens">
-	<div class="section-head"><h2>Captures d’écran</h2><p>Un coup d’œil dans la boîte.</p></div>
-	<div class="gallery" tabindex="0" role="region" aria-label="Captures d’écran"><figure><img src="/assets/loaflogic/shots/menu-fr.webp" width="540" height="960" loading="lazy" alt="Menu principal de Loaf Logic avec le bouton Jouer, Sans fin et Défi quotidien"><figcaption>Menu principal</figcaption></figure><figure><img src="/assets/loaflogic/shots/play-fr.webp" width="540" height="896" loading="lazy" alt="Un niveau de Loaf Logic : des chats rangés dans une boîte, avec de nouvelles pièces dans le plateau"><figcaption>Un niveau en cours</figcaption></figure><figure><img src="/assets/loaflogic/shots/win-fr.webp" width="540" height="896" loading="lazy" alt="La carte Niveau réussi avec trois étoiles"><figcaption>Niveau réussi</figcaption></figure><figure><img src="/assets/loaflogic/shots/streak-fr.webp" width="540" height="960" loading="lazy" alt="Le menu principal de Loaf Logic avec une série quotidienne"><figcaption>Menu avec une série</figcaption></figure></div>
-</section>
-
-<section class="section">
-	<div class="section-head"><h2>La boîte</h2><p>Des chats de toutes les formes, une seule boîte.</p></div>
-	<div class="shots" style="grid-template-columns:minmax(0,640px);justify-content:center"><figure><img src="/assets/loaflogic/spotlight-800.webp" width="800" height="450" loading="lazy" alt="Logo de Loaf Logic à côté d’une boîte remplie de chats de formes différentes"><figcaption>Chaque chat entre quelque part.</figcaption></figure></div>
-</section>
-
-<section class="section">
-	<div class="band">
-		<img src="/assets/loaflogic/poster-300x400.webp" width="300" height="400" loading="lazy" alt="Affiche de Loaf Logic : des chats de formes différentes rangés dans une boîte">
-		<div><h2>Jouez à Loaf Logic.</h2><p>Loaf Logic est offert sur Google Play et l’App Store. Il est gratuit, avec des publicités et des achats intégrés facultatifs. Joignez-vous à notre Discord pour voir les nouveaux dessins et les nouvelles.</p>
-		<div class="stores"><a class="store" href="https://play.google.com/store/apps/details?id=ca.fourcornersgames.ififits"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 2.5v19l10-9.5zM15.5 10.5l3-3L6 .8zM15.5 13.5L6 23.2l12.5-6.7zM19.8 9l-3.2 3 3.2 3 3.2-1.8c.9-.5.9-1.9 0-2.4z"/></svg><span><small>Disponible sur</small><b>Google Play</b></span></a><a class="store" href="https://apps.apple.com/ca/app/loaf-logic/id6846600871?l=fr-CA"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg><span><small>Télécharger dans l’</small><b>App Store</b></span></a></div>
-		<div class="actions"><a class="btn discord" href="https://discord.gg/KUQCcVvUfH"><svg viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M433.7 91a416.5 416.5 0 0 0-105.6-33.2c-4.6 8.2-9.9 19.3-13.5 28.1c-39.4-5.9-78.4-5.9-117.1 0c-3.7-8.8-9.1-19.9-13.7-28.1c-37.1 6.4-72.6 17.7-105.7 33.3c-66.8 101-85 199.5-75.9 296.6c44.3 33.1 87.3 53.2 129.6 66.4c10.4-14.4 19.7-29.6 27.7-45.7c-15.3-5.8-29.9-13-43.7-21.3c3.7-2.7 7.2-5.6 10.7-8.5c84.2 39.4 175.8 39.4 259 0c3.5 2.9 7.1 5.8 10.7 8.5c-13.9 8.3-28.5 15.5-43.8 21.3c8 16 17.3 31.3 27.7 45.7c42.3-13.2 85.3-33.3 129.6-66.4c10.8-112.5-18-210.1-76-296.7M170.9 328c-25.3 0-46-23.6-46-52.4s20.3-52.4 46-52.4s46.5 23.6 46 52.4c.1 28.8-20.2 52.4-46 52.4m170.2 0c-25.3 0-46-23.6-46-52.4s20.3-52.4 46-52.4s46.5 23.6 46 52.4c0 28.8-20.3 52.4-46 52.4"/></svg>Joindre notre Discord</a></div></div>
-	</div>
-</section>
-
-<section class="section" id="faq">
-	<div class="section-head"><h2>Questions fréquentes</h2></div>
-	<div class="features">
-		<div class="feature">
-			<h3>Puis-je prendre mon temps ?</h3>
-			<p>Oui. Même le Défi quotidien est sans minuterie. En mode Sans fin, essayez de battre votre record à votre rythme.</p>
-		</div>
-		<div class="feature">
-			<h3>Loaf Logic est-il gratuit ?</h3>
-			<p>Oui. Une bannière peut apparaître pendant la partie et une publicité entre les niveaux. Les vidéos avec récompense et les achats sont facultatifs.</p>
-		</div>
-		<div class="feature">
-			<h3>Puis-je jouer hors ligne ?</h3>
-			<p>Oui. Vous pouvez jouer sans compte et enregistrer votre progression sur votre appareil. Pour la sauvegarder en ligne, connectez-vous à Google Play Games ou à Game Center.</p>
+			<p class="go"><a class="full" href="https://play.google.com/store/apps/details?id=ca.fourcornersgames.ififits&amp;hl=fr_CA">Google Play</a><a class="full" href="https://apps.apple.com/ca/app/loaf-logic/id6846600871?l=fr-CA">App Store</a></p>
+			<ul class="facts"><li>Android et iPhone</li><li>Français et anglais</li><li>Gratuit avec pubs</li><li>Sans minuterie</li></ul></section>
+		<div id="how">
+		<section class="step"><img src="/assets/loaflogic/shots/play-fr.webp" alt="Rangez la boîte" loading=lazy><h2>Rangez la boîte</h2>
+			<ul>
+				<li>Chaque chat a une forme différente. Placez-le là où il entre.</li>
+				<li>Remplissez une rangée ou une colonne complète pour l’effacer.</li>
+				<li>Atteignez l’objectif de chaque niveau pour gagner des étoiles.</li>
+			</ul></section>
+		<section class="step"><img src="/assets/night/img/fr/loaf-daily.webp" alt="Un casse-tête par jour" loading=lazy><h2>Un <span class="nb">casse-tête</span> par jour</h2>
+			<ul>
+				<li>Jouez au Défi quotidien : un nouveau casse-tête chaque jour.</li>
+				<li>Jouez tous les jours pour bâtir une série.</li>
+				<li>Pas de minuterie. Prenez tout le temps que vous voulez.</li>
+			</ul></section>
+		<section class="step"><img src="/assets/night/img/fr/loaf-theme.webp" alt="Jouez à votre façon" loading=lazy><h2>Jouez à votre façon</h2>
+			<ul>
+				<li>Mode Sans fin : continuez de ranger et battez votre meilleur pointage.</li>
+				<li>Choisissez un thème de boîte qui vous plaît.</li>
+				<li>Gagnez des récompenses en jouant.</li>
+			</ul></section>
 		</div>
 	</div>
-</section>
-
-<section class="section" id="help">
-	<div class="section-head"><h2>Aide et conditions</h2><p>Vos renseignements et les règles du jeu.</p></div>
-	<div class="links"><a href="/fr/loaflogic/confidentialite.html"><b>Politique de confidentialité</b><span>Ce que nous recueillons et pourquoi.</span></a><a href="/fr/loaflogic/conditions.html"><b>Conditions d’utilisation</b><span>Les règles pour jouer à Loaf Logic.</span></a><a href="mailto:support@fourcornersgames.ca"><b>Joindre le soutien</b><span>Questions, bogues ou commentaires.</span></a></div>
-</section>
+	<div class="pin"><div class="dev" data-hero="3">
+		<img src="/assets/night/img/fr/loaf-1.webp" alt="Un niveau de Loaf Logic avec un gros chat carré dans la boîte" class="on">
+		<img src="/assets/night/img/fr/loaf-2.webp" alt="Un niveau avec une boîte de forme spéciale">
+		<img src="/assets/night/img/fr/loaf-3.webp" alt="Un niveau où il faut libérer deux chatons">
+		<img src="/assets/loaflogic/shots/play-fr.webp" alt="Rangez la boîte">
+		<img src="/assets/night/img/fr/loaf-daily.webp" alt="Un casse-tête par jour">
+		<img src="/assets/night/img/fr/loaf-theme.webp" alt="Jouez à votre façon">
+	</div></div>
+</div>
+<div class="below">
+<section class="s" id="screens">
+	<div class="top"><div><h2>Captures d’écran</h2><p>Un coup d’œil dans la boîte</p></div><div class="reelnav"><button aria-label="Captures précédentes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button aria-label="Captures suivantes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
+	<div class="reel up" tabindex="0" role="region" aria-label="Captures d’écran">
+		<figure><img src="/assets/night/img/fr/loaf-1.webp" alt="Une grosse boule carrée" loading=lazy><figcaption>Une grosse boule carrée</figcaption></figure>
+		<figure><img src="/assets/night/img/fr/loaf-3.webp" alt="Libérez les chatons" loading=lazy><figcaption>Libérez les chatons</figcaption></figure>
+		<figure><img src="/assets/night/img/fr/loaf-2.webp" alt="Une boîte de forme spéciale" loading=lazy><figcaption>Une boîte de forme spéciale</figcaption></figure>
+		<figure><img src="/assets/night/img/fr/loaf-theme.webp" alt="Un thème de boîte" loading=lazy><figcaption>Un thème de boîte</figcaption></figure>
+		<figure><img src="/assets/night/img/fr/loaf-win.webp" alt="Niveau terminé" loading=lazy><figcaption>Niveau terminé</figcaption></figure>
+		<figure><img src="/assets/loaflogic/shots/menu-fr.webp" alt="Menu principal" loading=lazy><figcaption>Menu principal</figcaption></figure>
+	</div></section>
+<section class="band">
+	<div class="up"><h2>Chaque chat entre quelque part.</h2><p>Loaf Logic est offert sur Google Play et l’App Store. Il est gratuit, avec des publicités et des achats intégrés facultatifs.</p><p class="go"><a class="full" href="https://play.google.com/store/apps/details?id=ca.fourcornersgames.ififits&amp;hl=fr_CA">Google Play</a><a class="full" href="https://apps.apple.com/ca/app/loaf-logic/id6846600871?l=fr-CA">App Store</a><a href="https://discord.gg/KUQCcVvUfH">Joindre notre Discord</a></p></div>
+	<div class="art up"><img src="/assets/night/img/l-cats.webp" alt="Des chats de formes différentes rangés ensemble" loading=lazy></div></section>
+<section class="s two" id="help">
+	<div id="faq"><h2>Questions</h2>
+		<h3>Puis-je prendre mon temps ?</h3><p>Oui. Même le Défi quotidien est sans minuterie. En mode Sans fin, essayez de battre votre record à votre rythme.</p>
+		<h3>Loaf Logic est-il gratuit ?</h3><p>Oui. Une bannière peut apparaître pendant la partie et une publicité entre les niveaux. Les vidéos avec récompense et les achats sont facultatifs.</p>
+		<h3>Puis-je jouer hors ligne ?</h3><p>Oui. Vous pouvez jouer sans compte et enregistrer votre progression sur votre appareil. Pour la sauvegarder en ligne, connectez-vous à Google Play Games ou à Game Center.</p></div>
+	<div><h2>Aide et conditions</h2><ul>
+		<li><a href="/fr/loaflogic/confidentialite.html"><b>Politique de confidentialité</b><span>Ce que nous recueillons et pourquoi.</span></a></li>
+		<li><a href="/fr/loaflogic/conditions.html"><b>Conditions d’utilisation</b><span>Les règles pour jouer à Loaf Logic.</span></a></li>
+		<li><a href="/fr/loaflogic/supprimer-compte.html"><b>Supprimer votre compte</b><span>Comment supprimer votre compte et vos données.</span></a></li>
+		<li><a href="/fr/remboursements.html"><b>Politique de remboursement</b><span>Comment obtenir le remboursement d’un achat.</span></a></li>
+		<li><a href="mailto:support@fourcornersgames.ca"><b>Contacter le soutien</b><span>support@fourcornersgames.ca</span></a></li></ul></div></section>
+<a class="next" href="/fr/yarntoss/"><img src="/assets/night/img/bg-yarntoss.webp" alt="" loading="lazy"><div><span>Prochain coin</span><b>YarnToss</b></div></a>
 </div>
 </main>
-<footer class="site">
-	<div class="cols">
-		<div><a class="brand" href="/fr/"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><path d="M8 34V14a6 6 0 0 1 6-6H34"/><path d="M66 8H86a6 6 0 0 1 6 6V34"/><path class="accent" d="M92 66V86a6 6 0 0 1-6 6H66"/><path d="M34 92H14a6 6 0 0 1-6-6V66"/></svg><span>Jeux Quatre Coins</span></a><p>Un petit studio de jeux indépendant au Québec, Canada.</p></div>
-		<div><h3>Jeux</h3><ul><li><a href="/fr/yarntoss/">YarnToss</a></li><li><a href="/fr/catcafe/">Whiskers Cafe</a></li><li><a href="/fr/loaflogic/">Loaf Logic</a></li><li><a href="/fr/idleadventure/">Pocket Quest</a></li></ul></div>
-		<div><h3>Autres projets</h3><ul><li><a href="/fr/guides/">Guides</a></li><li><a href="https://chess.fourcornersgames.ca/fr/">Analyseur d'échecs</a></li><li><a href="https://boltbucket.fourcornersgames.ca/fr/">Bolt Bucket</a></li></ul></div>
-		<div><h3>Politiques</h3><ul><li><a href="/fr/temoins.html">Confidentialité du site et témoins</a></li><li><a href="/fr/remboursements.html">Politique de remboursement</a></li></ul></div>
-		<div><h3>Studio</h3><ul><li><a href="/fr/#about">À propos</a></li><li><a href="/fr/#contact">Nous joindre</a></li><li><a href="/fr/soutien.html">Offrir un pourboire</a></li><li><a href="https://discord.gg/KUQCcVvUfH">Discord</a></li><li><a href="mailto:support@fourcornersgames.ca">support@fourcornersgames.ca</a></li></ul></div>
-	</div>
-	<div class="base"><div><span>&copy; 2026 Jeux Quatre Coins (Quatre Coins S.E.N.C.) · Québec, Canada</span><small class="tm">Google Play est une marque de commerce de Google LLC. App Store est une marque de service d’Apple Inc.</small></div><a href="/loaflogic/" lang="en">English</a></div>
-</footer>
+<footer id="contact"><div>
+	<div class="hi"><h2>Dites bonjour.</h2><p>Un petit studio de jeux indépendant au Québec, Canada. Nous lisons chaque message.</p><p class="go"><a class="full" href="mailto:support@fourcornersgames.ca">support@fourcornersgames.ca</a><a href="https://discord.gg/KUQCcVvUfH">Rejoignez-nous sur Discord</a></p></div>
+	<div><h3>Jeux</h3><ul><li><a href="/fr/yarntoss/">YarnToss</a></li><li><a href="/fr/catcafe/">Whiskers Cafe</a></li><li><a href="/fr/loaflogic/">Loaf Logic</a></li><li><a href="/fr/#toppleblobs">ToppleBLOBS</a></li></ul></div>
+	<div><h3>Autres projets</h3><ul><li><a href="/fr/guides/">Guides</a></li><li><a href="https://chess.fourcornersgames.ca/fr/">Analyseur d’échecs</a></li><li><a href="https://boltbucket.fourcornersgames.ca/fr/">Bolt Bucket</a></li></ul></div>
+	<div><h3>Studio</h3><ul><li><a href="/fr/#about">À propos</a></li><li><a href="/fr/soutien.html">Offrir un pourboire</a></li><li><a href="/fr/temoins.html">Confidentialité du site et témoins</a></li><li><a href="/fr/remboursements.html">Politique de remboursement</a></li></ul></div>
+	<small>© 2026 Jeux Quatre Coins (Quatre Coins S.E.N.C.) · Québec, Canada<br>Google Play est une marque de commerce de Google LLC. App Store est une marque de service d’Apple Inc.</small>
+</div></footer>
 </body>
 </html>

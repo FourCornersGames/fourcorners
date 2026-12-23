@@ -1,0 +1,5 @@
+/* Loaded only when scripts are off: a still picture of each corner (same rules as .no3d in home.css). */
+#gl,#map{display:none}.stop,#top{height:auto}.stop>div{position:relative;background:60% 50%/cover}.stop>div::before{position:absolute}
+#top>div{background-image:url(img/still-top.webp)}#yarntoss>div{background-image:url(img/still-yarntoss.webp)}#catcafe>div{background-image:url(img/still-catcafe.webp)}#loaf>div{background-image:url(img/still-loaf.webp)}#toppleblobs>div{background-image:url(img/still-topple.webp)}
+#about{padding-top:16vh}header{position:absolute}
+@media(max-width:760px){.stop>div{background-position:66% 0;background-size:auto 62%;background-repeat:no-repeat;background-color:#0b1124}}
