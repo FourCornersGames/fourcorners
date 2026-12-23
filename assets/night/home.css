@@ -1,12 +1,11 @@
 /* Home page, night design (2026-12-23). The 3D scene is home.js; game pages use game.css. */
-@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 @font-face{font-family:Host;src:url(/assets/fonts/host-grotesk.woff2) format("woff2");font-weight:300 800}
 :root{color-scheme:dark;--bg:#0b1124;--ink:#f3f5fb;--soft:#c3cae0;--line:#ffffff2e}
 *{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;background:var(--bg)}
-body{margin:0;color:var(--ink);font:400 17px/1.55 Host,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;color:var(--ink);font:400 17px/1.55 Host,system-ui,sans-serif}/* not on body: there it becomes the whole page's scrolling, which Safari on iPhone can get wrong */main,footer{overflow-x:clip}
 h1,h2,h3,p{margin:0;font-weight:inherit}h1,h2,h3{text-wrap:balance}a{color:inherit}
 a:focus-visible{outline:2px solid #fff;outline-offset:4px}
-#gl{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;display:block}
+#gl{pointer-events:none;position:fixed;inset:0;width:100%;height:100vh;height:100lvh;display:block}
 header,main,#map{opacity:var(--ui,1)}
 header{position:fixed;z-index:5;inset:0 0 auto;display:flex;align-items:center;gap:30px;padding:16px max(5vw,16px);font-size:16px;font-weight:500}
 header a{text-decoration:none;min-height:44px;display:inline-flex;align-items:center;white-space:nowrap}header a:hover{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
@@ -43,21 +42,25 @@ footer h3{font-size:16px;font-weight:600;margin:10px 0 8px}footer ul{list-style:
 footer .go{color:#fff}footer small{grid-column:1/-1;font-size:14px;color:var(--soft);border-top:1px solid var(--line);padding-top:20px;margin-top:3vh}
 /* tall windows: game text moves under the screens so it never covers them */
 @media(max-aspect-ratio:1/1) and (min-width:761px){.stop:not(#top)>div{align-items:flex-end;padding-bottom:7vh}.stop:not(#top)>div::before{inset:45% 0 0;background:linear-gradient(#070b1800,#070b18e6 55%)}.sign{width:min(560px,70vw)}}
-@media(max-width:760px){
- header{gap:18px}header .opt{display:none}.stop>div{align-items:flex-end;padding:80px 16px 26px}
+@media(max-width:760px){header{gap:18px}header .opt{display:none}.vals{grid-template-columns:minmax(0,1fr);gap:26px}footer>div{grid-template-columns:1fr 1fr}footer .hi{grid-column:1/-1}}
+@media(max-width:760px) and (max-aspect-ratio:1/1){
+ .stop>div{align-items:flex-end;padding:80px 16px 26px}
  .stop>div::before{inset:34% 0 0;background:linear-gradient(#070b1800,#070b18e6 48%)}
  #top .in,.sign{width:100%}#top p{max-width:none;margin-top:16px}.icon{width:46px;height:46px;border-radius:11px;margin-bottom:12px}.sign .p{font-size:17px}.sign .st{margin-top:10px}.go{margin-top:16px}.go a{padding:0 14px}
- #map{width:38px;height:38px;bottom:auto;top:78px;gap:6px}.vals{grid-template-columns:minmax(0,1fr);gap:26px}footer>div{grid-template-columns:1fr 1fr}footer .hi{grid-column:1/-1}
+ #map{width:38px;height:38px;bottom:auto;top:78px;gap:6px}
 }
 /* short phones: keep the words below the screens */
-@media(max-width:760px) and (max-height:720px){.icon{display:none}.sign h2{font-size:32px}.sign .st{margin-top:6px;font-size:15px}.sign .p{font-size:15px;line-height:1.4;margin-top:4px}.go{margin-top:12px;gap:8px}.go a{min-height:44px;font-size:15px}.stop>div{padding-bottom:16px}}
+@media(max-width:760px) and (max-aspect-ratio:1/1) and (max-height:720px){.icon{display:none}.sign h2{font-size:32px}.sign .st{margin-top:6px;font-size:15px}.sign .p{font-size:15px;line-height:1.4;margin-top:4px}.go{margin-top:12px;gap:8px}.go a{min-height:44px;font-size:15px}.stop>div{padding-bottom:16px}}
+/* small windows that are wider than tall */
+@media(max-width:760px) and (min-aspect-ratio:1/1){.sign{width:42vw}.sign .p{font-size:16px}#top p{max-width:40vw}}
+/* phones held sideways */
+@media(max-height:479px) and (min-aspect-ratio:1/1){.stop>div{padding:58px max(5vw,16px) 14px}.icon{display:none}.sign{width:43vw}#top h1{font-size:44px}#top p{margin-top:14px;max-width:38vw;font-size:15px;line-height:1.45}.sign h2{font-size:32px}.sign .st{margin-top:8px;font-size:14px}.sign .p{font-size:14px;line-height:1.4;margin-top:4px}.go{margin-top:12px;gap:8px}.go a{min-height:44px;padding:0 14px;font-size:14px}header{padding-top:6px;padding-bottom:6px}#map{width:36px;height:36px;bottom:16px;gap:6px}}
 #top h1:lang(fr){max-width:3.6em}
 .skip{position:fixed;z-index:9;left:16px;top:-80px;background:#fff;color:#0b1124;padding:10px 16px;border-radius:6px}.skip:focus{top:12px}
 #gl{background:#0b1124 url(img/still-top.webp) 60% 50%/cover}
-/* no 3D (old device, or scripts off): a still picture of each corner */
-.no3d #gl,.no3d #map{display:none}.no3d .stop,.no3d #top{height:auto}.no3d .stop>div{position:relative;background:60% 50%/cover}.no3d .stop>div::before{position:absolute}
-.no3d #top>div{background-image:url(img/still-top.webp)}.no3d #yarntoss>div{background-image:url(img/still-yarntoss.webp)}.no3d #catcafe>div{background-image:url(img/still-catcafe.webp)}.no3d #loaf>div{background-image:url(img/still-loaf.webp)}.no3d #toppleblobs>div{background-image:url(img/still-topple.webp)}
-.no3d #about{padding-top:16vh}.no3d header{position:absolute}
-@media(max-width:760px){.no3d .stop>div{background-position:66% 0;background-size:auto 62%;background-repeat:no-repeat;background-color:#0b1124}}
+/* no 3D: home.js plays pictures of the scene instead (scripts off: noscript.css) */
+.no3d #gl{display:none}#flat{position:fixed;inset:0;height:100vh;height:100lvh;overflow:hidden;pointer-events:none;background:#0b1124}
+#flat img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 50%;visibility:hidden;will-change:opacity,transform}
+@media(max-aspect-ratio:1/1){#flat img{object-position:50% 0}}
 /* coming back to a corner: that corner's still shows until the 3D is ready */
 html:has(#yarntoss:target) #gl{background-image:url(img/still-yarntoss.webp)}html:has(#catcafe:target) #gl{background-image:url(img/still-catcafe.webp)}html:has(#loaf:target) #gl{background-image:url(img/still-loaf.webp)}html:has(#toppleblobs:target) #gl{background-image:url(img/still-topple.webp)}

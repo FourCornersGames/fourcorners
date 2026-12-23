@@ -57,8 +57,12 @@ design in `/assets/night/`. They don't load `style.css` or `site.js`; every othe
   one corner per game, and "Meet <game>" flies into that corner's screen before its page opens.
 - `game.css`, `game.js`: the game pages. The first pictures in `.dev` are in the same order as `SHOT` in
   `home.js`, so the page opens on the gameplay you flew into. Change both together.
-- **Without 3D**, `home.js` adds `no3d` and `home.css` shows `img/still-*.webp`. With scripts off,
-  `noscript.css` does the same. With reduced motion, nothing moves by itself.
+- **Without 3D** (none available, too slow, no graphics card, or it crashes), `home.js` switches to
+  `flat()`: the same scroll between pictures of the scene, `img/still-*.webp` (`-m` for tall windows).
+  Phones get a lighter 3D scene (`lite`). With scripts off, `noscript.css` stacks the same pictures. With
+  reduced motion, nothing moves by itself.
+- To test the 3D on a computer without a graphics card, open `/#hq`: it skips the speed checks.
+- Don't put `overflow` on `body` in these pages: it takes over the page's scrolling on iPhones.
 - `img/bg-*.webp` (each corner without its screen, `-m` for phones) and `img/still-*.webp` are renders of
   the home scene. Remake them if the scene changes.
 - `img/` and `img/fr/` screenshots are cropped from the App Store listings (English and French). Swap in

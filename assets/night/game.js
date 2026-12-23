@@ -12,13 +12,14 @@ if(flew){const from=dev.style.transform;dev.style.transform='';const to=getCompu
  requestAnimationFrame(()=>requestAnimationFrame(go))}
 // the logo goes back the way you came when it can: the home page is still there, at the same corner
 const depth=history.length;if(flew)$('.logo').addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button||history.length!=depth||location.hash)return;e.preventDefault();history.back()});
-// the pinned screen follows the words
-function scroll(){const wide=innerWidth>860;root.style.setProperty('--s',Math.min(1,scrollY/innerHeight/.95));$('header').classList.toggle('flat',scrollY>innerHeight*(wide?3.6:.5));
+// the pinned screen follows the words (same test as in game.css)
+const tall=matchMedia('(max-width:860px) and (min-height:480px)');
+function scroll(){const wide=!tall.matches;root.style.setProperty('--s',Math.min(1,scrollY/innerHeight/.95));$('header').classList.toggle('flat',scrollY>innerHeight*(wide?3.6:.5));
  let n=-1;steps.forEach((s,k)=>{const r=s.getBoundingClientRect();if(r.top<innerHeight*.55)n=k});
  if(n!=at){at=n;if(wide)show(n<0?slide:heroN+n);steps.forEach((s,k)=>s.classList.toggle('on',k==n))}}
 if(still)root.style.setProperty('--s',0);
 addEventListener('scroll',scroll,{passive:true});addEventListener('resize',()=>{at=-2;scroll()});scroll();
-if(!still)setInterval(()=>{if(at<0||innerWidth<=860){slide=(slide+1)%heroN;show(slide)}},4500);
+if(!still)setInterval(()=>{if(at<0||tall.matches){slide=(slide+1)%heroN;show(slide)}},4500);
 // sections rise as they arrive
 root.classList.add('js');const io=new IntersectionObserver(l=>l.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});$$('.up').forEach(e=>io.observe(e));
 // screenshots: buttons and arrow keys

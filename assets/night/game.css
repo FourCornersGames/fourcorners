@@ -1,5 +1,4 @@
 /* Game pages, night design (2026-12-23): yarntoss, catcafe and loaflogic, both languages. */
-@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 @font-face{font-family:Host;src:url(/assets/fonts/host-grotesk.woff2) format("woff2");font-weight:300 800}
 /* each corner has its own night: ground, light */
 :root{color-scheme:dark;--ink:#f3f5fb;--soft:#c9cfe2}
@@ -7,7 +6,7 @@
 .catcafe{--bg:#170a1f;--glow:#ffd9e8;--mid:#5e2b57;--ar:2.1/1}
 .loaflogic{--bg:#1b0d14;--glow:#a9bcff;--mid:#74382c;--ar:456/790;--dh:min(76svh,860px)}
 *{box-sizing:border-box;min-width:0}html{background:var(--bg);scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Host,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Host,system-ui,sans-serif}/* not on body, see home.css */main,.below,footer{overflow-x:clip}
 h1,h2,h3,p,ul,figure{margin:0;padding:0;font-weight:inherit}ul{list-style:none}h1,h2,h3{text-wrap:balance}a{color:inherit}img{display:block;max-width:100%}
 a:focus-visible,button:focus-visible,.reel:focus-visible{outline:2px solid #fff;outline-offset:4px}
 .skip{position:fixed;z-index:9;left:16px;top:-80px;background:#fff;color:#0b1124;padding:10px 16px;border-radius:6px}.skip:focus{top:12px}
@@ -35,7 +34,7 @@ h2{font-size:clamp(34px,4.3vw,68px);font-weight:600;line-height:1;letter-spacing
 .dev{position:relative;aspect-ratio:var(--ar);height:var(--dh);border-radius:26px;background:#05070d;outline:11px solid #0a0d16;box-shadow:0 0 0 12px #2b3145,-16px 6px 0 2px #05070d00,0 40px 90px #000a,0 0 130px color-mix(in srgb,var(--glow) 26%,transparent);transform:rotateY(calc(-15deg + var(--s,0)*9deg)) rotateX(1deg);transform-origin:50% 50%}
 .dev img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:18px;opacity:0;transition:opacity .7s}.dev img.on{opacity:1}
 .catcafe .dev{width:min(50vw,900px,150svh);height:auto;border-radius:20px}.catcafe .dev img{border-radius:12px;object-position:50% 0}.catcafe .pin{padding-top:4vh}
-@media(min-width:861px){.catcafe .dev{transform:translateY(calc((1 - var(--s,0))*17vh)) rotateY(calc(-15deg + var(--s,0)*9deg))}.catcafe .bg img{object-position:50% 0;transform-origin:72% 30%;transform:scale(calc(1.22 + var(--s,0)*.14))}}.catcafe .play>div:first-child{max-width:440px}
+@media(min-width:861px),(max-height:479px){.catcafe .dev{transform:translateY(calc((1 - var(--s,0))*17vh)) rotateY(calc(-15deg + var(--s,0)*9deg))}.catcafe .bg img{object-position:50% 0;transform-origin:72% 30%;transform:scale(calc(1.22 + var(--s,0)*.14))}}.catcafe .play>div:first-child{max-width:440px}
 /* everything below stands on solid ground */
 .below{position:relative;background:linear-gradient(transparent,var(--bg) 22vh)}
 section.s{padding:15vh max(5vw,16px) 0}.s>p{margin-top:16px;font-size:18px;color:var(--soft);max-width:36em}
@@ -63,6 +62,10 @@ footer small{grid-column:1/-1;font-size:14px;color:var(--soft);border-top:1px so
 .js .up{opacity:0;transform:translateY(34px);transition:opacity .7s,transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i,0)*70ms)}.js .up.in{opacity:1;transform:none}
 @media(max-width:860px){
  header{gap:18px}header .opt{display:none}
+ .cast{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:44px;margin-top:40px}.cast img{height:140px}
+ .band,.two{grid-template-columns:minmax(0,1fr)}.band>div{padding:0 0 30px}footer>div{grid-template-columns:1fr 1fr}footer .hi{grid-column:1/-1}.next{min-height:56vh}
+}
+@media(max-width:860px) and (min-height:480px){
  .bg::after{background:linear-gradient(#070b1800 30%,#070b18d9 62%,var(--bg))}.bg img{object-position:50% 50%}
  .play{display:block}.play>div:first-child,.catcafe .play>div:first-child{max-width:600px}
  .pin{position:relative;height:auto;padding:88px 0 0;order:-1}.play{display:flex;flex-direction:column}.play>.pin{align-self:center}
@@ -70,8 +73,6 @@ footer small{grid-column:1/-1;font-size:14px;color:var(--soft);border-top:1px so
  .catcafe .dev{width:min(86vw,560px)}.catcafe .pin{padding-top:118px}.catcafe .hero{padding-top:44px}
  .hero{min-height:0;padding:34px 0 0;display:block}.icon{width:46px;height:46px;border-radius:11px;margin-bottom:12px}
  .step{min-height:0;padding:80px 0 0;display:block}.js .step{opacity:1}.step>img{display:block;aspect-ratio:var(--ar);width:min(230px,60vw);object-fit:cover;border-radius:14px;margin-bottom:28px;box-shadow:0 0 0 7px #05070d,0 0 0 8px #ffffff33}.catcafe .step>img{width:100%}
- .cast{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:44px;margin-top:40px}.cast img{height:140px}
- .band,.two{grid-template-columns:minmax(0,1fr)}.band>div{padding:0 0 30px}footer>div{grid-template-columns:1fr 1fr}footer .hi{grid-column:1/-1}.next{min-height:56vh}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}.js .up{opacity:1;transform:none}}
 /* smaller or shorter windows: keep the words clear of the lit house */
@@ -79,5 +80,7 @@ footer small{grid-column:1/-1;font-size:14px;color:var(--soft);border-top:1px so
 @media(min-width:861px) and (max-height:700px){.hero,.step{padding:76px 0 24px}.icon{width:46px;height:46px;margin-bottom:12px}h1{font-size:clamp(40px,5.4vw,72px)}.tag{font-size:18px;margin-top:10px}.lead{font-size:16px;line-height:1.45;margin-top:6px}.go{margin-top:16px}.facts{margin-top:14px}.step li{font-size:16px;margin-top:10px;padding-top:10px}}
 /* arriving from the home page's flight: nothing shows until the screen is in place, filling the window */
 .arrive:not(.placed) body{visibility:hidden}.arrive header,.arrive .hero{opacity:0}.arrive .pin{z-index:6}.arrive .dev img{transition:none}
-/* both pages show the same picture here, so swap them outright: a crossfade would only dim it */
-.arrive::view-transition-old(root){display:none}.arrive::view-transition-new(root){animation:none;opacity:1;mix-blend-mode:normal}
+/* iPhones before iOS 15.4 don't know svh */
+@supports not (height:1svh){.yarntoss,.loaflogic{--dh:min(76vh,860px)}.hero,.step{min-height:100vh}.pin{height:100vh}.catcafe .dev{width:min(50vw,900px)}@media(max-width:860px){.pin{height:auto}.hero,.step{min-height:0}.dev{height:min(46vh,440px)}}}
+/* phones held sideways: words and screen side by side */
+@media(max-height:479px) and (min-aspect-ratio:1/1){.hero,.step{padding:60px 0 20px}.icon{display:none}h1{font-size:40px}.tag{margin-top:8px;font-size:17px}.lead{margin-top:6px;font-size:15px;line-height:1.45}.facts{margin-top:12px;font-size:14px;gap:2px 16px}.go{margin-top:14px}.step h2{font-size:30px}.step ul{margin-top:14px}.step li{margin-top:9px;padding-top:9px;font-size:15px;line-height:1.4}.play>div:first-child,.catcafe .play>div:first-child{max-width:44vw}header{padding-top:6px;padding-bottom:6px}.dev{outline-width:6px;border-radius:16px}.dev img{border-radius:11px}}

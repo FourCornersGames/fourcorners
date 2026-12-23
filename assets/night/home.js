@@ -1,6 +1,7 @@
 /* Home page, night design: a 3D intersection (three.js, self-hosted) with one corner per game.
    Scrolling moves the camera between the K key frames; "Meet <game>" flies into that corner's screen.
-   Without WebGL, home.css shows a still of each corner instead. With reduced motion, it only redraws on scroll. */
+   Where 3D is missing, too slow or crashes, flat() plays the same scroll with pictures of the scene instead.
+   With reduced motion, it only redraws on scroll. Add #hq to the address to force full quality 3D (for tests and stills). */
 {
 const FR=document.documentElement.lang=='fr',Y='/yarntoss/img/',C='/catcafe/img/',G='/assets/night/img/'+(FR?'fr/':'');
 const IMG={granny:Y+'granny-knitting.webp',ycat:Y+'cat.webp',yarn:Y+'yarn.webp',chef:C+'chef.webp',cap:C+'regular-captain-whiskers.webp',mochi:C+'regular-mochi.webp'};
@@ -21,19 +22,43 @@ const TB={col:{R:'#f0325a',O:'#ff8f1f',Y:'#ffd92e',G:'#2fc566',B:'#2f8cff',P:'#a
  spiral(T,R,H,turns){class S extends T.Curve{getPoint(t,v=new T.Vector3()){const a=t*turns*Math.PI*2;return v.set(Math.cos(a)*R,t*H,Math.sin(a)*R)}}return new S()}};
 
 const T=window.THREE,still=matchMedia('(prefers-reduced-motion:reduce)').matches,$=s=>document.querySelector(s);
-const canvas=$('#gl');let gl;
-try{gl=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'})}catch(e){document.documentElement.classList.add('no3d')}
-if(gl){
+const canvas=$('#gl'),HQ=location.hash=='#hq',root=document.documentElement;let gl,W,H,tops,cur=0,want=0,dive=null;
+const secs=['#top','#yarntoss','#catcafe','#loaf','#toppleblobs','#about'].map($),signs=[...document.querySelectorAll('.sign')],nav=[...$('#map').children],hero=$('#top .in');
+const ss=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)};
+function where(){const y=scrollY;let i=0;while(i<4&&y>=tops[i+1])i++;const len=tops[i+1]-tops[i],q=(y-tops[i])/len;return i+ss((q-(i?.42:.25))/(i?.58:.75))}
+const measure=()=>tops=secs.map(s=>s.offsetTop);
+// the words, the corner map and the header follow the scroll in both versions
+function ui(){
+ signs.forEach((o,k)=>{const d=cur-(k+1),q=Math.max(0,1-Math.max(0,Math.abs(d)-.12)*3.2);o.style.opacity=q;o.parentNode.style.setProperty('--v',q);o.style.transform=`translateY(${d<0?(1-q)*90:-(1-q)*90}px)`;o.style.visibility=q<.02?'hidden':'visible'});
+ hero.parentNode.style.setProperty('--v',Math.max(0,1-cur*4));hero.style.opacity=Math.max(0,1-cur*5);hero.style.transform=`translateY(${-cur*160}px)`;hero.style.visibility=cur>.2?'hidden':'visible';
+ const at=Math.round(cur);nav.forEach((o,k)=>o.classList.toggle('on',[1,2,4,3][k]==at));$('#map').style.visibility=cur>.6&&cur<4.6?'visible':'hidden';const hd=$('#hd').classList,ft=$('#contact').offsetTop-60;hd.toggle('flat',scrollY>tops[5]+H*.6&&scrollY<=ft);hd.toggle('dark',scrollY>ft);
+}
+// Without 3D: the same trip between pictures of the scene (img/still-*, -m for tall windows), fading and slowly zooming.
+let flatOn=0;function flat(){if(flatOn)return;flatOn=1;if(gl)gl.setAnimationLoop(null);if(dive){location.href=dive.href;return}
+ root.classList.add('no3d');const box=document.createElement('div');box.id='flat';box.setAttribute('aria-hidden','true');
+ box.innerHTML=['top','yarntoss','catcafe','loaf','topple'].map(n=>`<picture><source media="(max-aspect-ratio:1/1)" srcset="/assets/night/img/still-${n}-m.webp"><img src="/assets/night/img/still-${n}.webp" alt="" decoding="async"></picture>`).join('');canvas.after(box);
+ const L=[...box.children].map(p=>p.firstElementChild.nextElementSibling);let last=0,run=0;
+ const step=ms=>{const dt=Math.min(.05,(ms-last)/1000);last=ms;want=where();cur=still||Math.abs(want-cur)<.002?want:cur+(want-cur)*(1-Math.exp(-7.5*dt));
+  const i=Math.min(4,Math.floor(cur)),f=cur-i,n=ss((f-.2)/.6),up=(i+1)%5;
+  L.forEach((m,k)=>{const on=k==i&&n<1||k==up&&n>0;m.style.visibility=on?'visible':'hidden';m.style.zIndex=k==up?1:0;if(on){m.style.opacity=k==up?n:1;m.style.transform=still?'':`scale(${k==up?1.12-.12*f:1+.35*f})`}});
+  ui();if(cur!=want)requestAnimationFrame(step);else run=0},go=()=>{if(!run){run=1;last=performance.now();requestAnimationFrame(step)}};
+ const size=()=>{W=innerWidth;H=innerHeight;measure();go()};size();cur=where();addEventListener('scroll',go,{passive:true});addEventListener('resize',size);addEventListener('load',size)}
+// failIfMajorPerformanceCaveat: a computer drawing 3D without its graphics card gets the pictures, not a slideshow
+try{gl=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance',failIfMajorPerformanceCaveat:!HQ})}catch(e){flat()}
+if(gl)try{
+// phones and tablets get a lighter scene: smaller shadows, less smoothing, fewer pixels
+const lite=!HQ&&(matchMedia('(pointer:coarse)').matches||innerWidth<760);
+canvas.addEventListener('webglcontextlost',flat);
 gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFSoftShadowMap;gl.toneMapping=T.NoToneMapping;
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(40,1,.5,700);
 scene.fog=new T.Fog('#fff',50,170);
 const hemi=new T.HemisphereLight('#fff','#b8aed0',1.6),sun=new T.DirectionalLight('#fff',2.4);
-sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-34,right:34,top:34,bottom:-34,near:1,far:140});sun.shadow.bias=-.0006;sun.shadow.normalBias=.05;
+sun.castShadow=true;sun.shadow.mapSize.set(lite?1024:2048,lite?1024:2048);Object.assign(sun.shadow.camera,{left:-34,right:34,top:34,bottom:-34,near:1,far:140});sun.shadow.bias=-.0006;sun.shadow.normalBias=.05;
 scene.add(hemi,sun);
 {const e=new T.Scene(),P=(c,i,x,y,z,w,h)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(i),side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);e.add(m)};
  e.add(new T.Mesh(new T.SphereGeometry(50,16,12),new T.MeshBasicMaterial({color:'#0d1430',side:T.BackSide})));P('#8fa8ff',3,-20,16,10,16,8);P('#ffb27a',2.4,24,5,-6,14,4);P('#ffffff',3.5,4,30,4,14,14);P('#6fd0ff',1.6,0,6,-28,30,5);
  const g=new T.PMREMGenerator(gl);scene.environment=g.fromScene(e,.03).texture;g.dispose()}
-const post=(()=>{const o={type:T.HalfFloatType,minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:false},main=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:4}),A=[0,1,2].map(()=>[new T.WebGLRenderTarget(4,4,o),new T.WebGLRenderTarget(4,4,o)]);
+const post=(()=>{const o={type:T.HalfFloatType,minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:false},main=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:lite?2:4}),A=[0,1,2].map(()=>[new T.WebGLRenderTarget(4,4,o),new T.WebGLRenderTarget(4,4,o)]);
  const c=new T.OrthographicCamera(-1,1,1,-1,0,1),q=new T.Mesh(new T.PlaneGeometry(2,2)),sc=new T.Scene();q.frustumCulled=false;sc.add(q);
  const M=(f,u)=>new T.ShaderMaterial({uniforms:u,depthTest:false,depthWrite:false,vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'varying vec2 u;'+f});
  const blur=M('uniform sampler2D t;uniform vec2 d;uniform float k;void main(){vec3 s=vec3(0.);float w=0.;for(int i=-6;i<=6;i++){float g=exp(-float(i*i)/14.);vec3 c=min(texture2D(t,u+d*float(i)).rgb,vec3(6.));if(k>0.){float l=max(c.r,max(c.g,c.b));c*=smoothstep(k,k+.9,l);}s+=c*g;w+=g;}gl_FragColor=vec4(s/w,1.);}',{t:{value:null},d:{value:new T.Vector2()},k:{value:0}});
@@ -100,8 +125,8 @@ tone=['#2c1634','#b48aa2'];
 const cc=[bill('chef',2.5,13.1,-5.5,'#ecd9d8'),bill('cap',2.1,15.3,-5.2,'#ecd9d8',1),bill('mochi',2.1,6.3,-12.8,'#ecd9d8')];
 screen(SHOT.cafe,9.2,4.38,9.7,-9.7,-1.12,'#ffd9a8',2);
 // Loaf Logic corner: a box the cats pack themselves into
-const pieces=[];
-{tone=null;const g=group(16,.6,11.5);g.scale.setScalar(.5);g.rotation.y=Math.PI*1.25+.2;const b=group(0,6.8,0,g);b.rotation.x=-.2;
+const pieces=[];let tray;
+{tone=null;const g=tray=group(16,.6,11.5);g.scale.setScalar(.5);g.rotation.y=Math.PI*1.25+.2;const b=group(0,6.8,0,g);b.rotation.x=-.2;
  add(rr(13.6,1.2,13.6,.5),'#232c52',0,-6.8,-.9,b);const e=mat('#44508c');add(rr(14.6,2.2,.7,.4),e,0,-7.5,-.3,b);for(const s of[-1,1])add(rr(.7,2.2,13.6,.3),e,s*7,-6.8,-.3,b);
  for(let i=0;i<36;i++)add(rr(1.85,.1,1.85,.05),'#303b69',-5.25+i%6*2.1,-6.3+(i/6|0)*2.1,-.2,b);
  const M=['AABBBC','AADBCC','EDDFFC','EGGFFH','EGIIHH','JJJIIH'],C={A:'#8b9cc4',B:'#f5a04e',C:'#fff0dc',D:'#8a5b40',E:'#f7c65c',F:'#f3ede8',G:'#b7a9a0',H:'#ef8a46',I:'#7788b5',J:'#ffdcae'};
@@ -171,18 +196,16 @@ const PAL={fresh:{ink:'#f3f5fb',lots:['#12302f','#3a1f3a','#3f2526','#1b2658'],r
 function paint(n){const P=PAL[n];lotM.forEach((m,i)=>m.color.set(P.lots[i]));roadM.color.set(P.road);slabM.color.set(P.slab);K.forEach((k,i)=>{const q=P.k[i%5];k.top.set(q[0]);k.bot.set(q[1]);k.tw.set(q[2]);k.sun.set(q[3])});
  const e=document.documentElement.style;kick()}
 
-const secs=['#top','#yarntoss','#catcafe','#loaf','#toppleblobs','#about'].map($),signs=[...document.querySelectorAll('.sign')],nav=[...$('#map').children],hero=$('#top .in');
-let Q=1,W,H,tops,mob,pull,side,cur=0,want=0,px=0,py=0;
-function size(){W=innerWidth;H=canvas.clientHeight;mob=W<760||W<=H;pull=mob?Math.min(1.45,Math.max(1.05,.67*H/W)):1;side=.17;gl.setPixelRatio(Math.min(devicePixelRatio,mob?1.6:1.6)*Q);gl.setSize(W,H,false);{const v2=gl.getDrawingBufferSize(new T.Vector2());post.size(v2.x,v2.y)}tops=secs.map(s=>s.offsetTop);cam.aspect=W/H;cam.fov=mob?56:40;cam.updateProjectionMatrix()}
-const ss=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)};
-function where(){const y=scrollY;let i=0;while(i<4&&y>=tops[i+1])i++;const len=tops[i+1]-tops[i],q=(y-tops[i])/len;return i+ss((q-(i?.42:.25))/(i?.58:.75))}
-let dive=null;const c3=new T.Vector3(),goal=new T.Vector3(),look=new T.Vector3();
+let Q=1,mob,pull,side,px=0,py=0;
+// phones resize whenever the address bar slides away, in the middle of a scroll: only a real change rebuilds the picture
+let was='';function size(){W=innerWidth;H=canvas.clientHeight;const now=W+'x'+H+'x'+Q+'x'+devicePixelRatio;measure();if(now==was)return;was=now;mob=W<=H;pull=mob?Math.min(1.45,Math.max(1.05,.67*H/W)):1;side=.17;gl.setPixelRatio(Math.min(devicePixelRatio,lite?1.35:1.6)*Q);gl.setSize(W,H,false);{const v2=gl.getDrawingBufferSize(new T.Vector2());post.size(v2.x,v2.y)}cam.aspect=W/H;cam.fov=mob?56:40;cam.updateProjectionMatrix()}
+const c3=new T.Vector3(),goal=new T.Vector3(),look=new T.Vector3();
 // Opening a game page. The flight ends with its screenshot filling the window, in the place game.css/.dev starts from
 // (same picture, same crop, same 1.14 overscan), so the page change itself doesn't show. The page is fetched on arrival at the corner.
 const OPEN=[['#yarntoss','yarntoss'],['#catcafe','catcafe'],['#loaf','loaf']],warm=[];
 const link=k=>$(OPEN[k][0]+' .go a');
-function preload(k){return warm[k]||(warm[k]=Promise.all([link(k).href,...[...document.querySelectorAll('link[data-game]')].map(l=>l.href),`/assets/night/img/bg-${OPEN[k][1]}${innerWidth<=860?'-m':''}.webp`].map(u=>fetch(u).then(r=>r.blob()).catch(()=>{}))))}
-const root=document.documentElement,fill=o=>{const w=root.clientWidth,h=innerHeight,W2=Math.max(w,h*o.w/o.h)*1.14;return{w:W2,h:W2*o.h/o.w,x:(w-W2)/2,y:(h-W2*o.h/o.w)/2}};
+function preload(k){return warm[k]||(warm[k]=Promise.all([link(k).href,...[...document.querySelectorAll('link[data-game]')].map(l=>l.href),`/assets/night/img/bg-${OPEN[k][1]}${innerWidth<=860&&innerHeight>=480?'-m':''}.webp`].map(u=>fetch(u).then(r=>r.blob()).catch(()=>{}))))}
+const fill=o=>{const w=root.clientWidth,h=innerHeight,W2=Math.max(w,h*o.w/o.h)*1.14;return{w:W2,h:W2*o.h/o.w,x:(w-W2)/2,y:(h-W2*o.h/o.w)/2}};
 // the matrix that lays a w by h box onto four points (top left, top right, bottom right, bottom left)
 function onto(w,h,[a,b,c,d]){const x1=b[0]-c[0],x2=d[0]-c[0],x3=a[0]-b[0]+c[0]-d[0],y1=b[1]-c[1],y2=d[1]-c[1],y3=a[1]-b[1]+c[1]-d[1],q=x1*y2-x2*y1,g=(x3*y2-x2*y3)/q,i=(x1*y3-x3*y1)/q;
  return`matrix3d(${[(b[0]-a[0]+g*b[0])/w,(b[1]-a[1]+g*b[1])/w,0,g/w,(d[0]-a[0]+i*d[0])/h,(d[1]-a[1]+i*d[1])/h,0,i/h,0,0,1,0,a[0],a[1],0,1].map(n=>n.toFixed(9))})`}
@@ -191,7 +214,10 @@ function start(k){const o=screens[k],n=o.src.length,shot=Math.floor(performance.
  dive={o,img,f,shot,href:link(k).href,t:performance.now(),ready:Promise.race([Promise.all([preload(k),img.decode().catch(()=>{})]),new Promise(r=>setTimeout(r,3500))])}}
 function land(){dive.gone=1;gl.setAnimationLoop(null);const d=dive;d.ready.then(()=>{if(dive!==d)return;try{sessionStorage.setItem('fc-shot',d.shot)}catch(e){}location.href=d.href})}
 const v=new T.Vector3(),tg=new T.Vector3(),c1=new T.Color(),c1w=new T.Color('#fff6e6'),mix=(a,b,f)=>a+(b-a)*f;
-let last=0,slow=.016,seen=0;function draw(ms){const t=still?2:ms/1000,dt=Math.min(.25,Math.max(0,t-last));last=t;if(!still&&location.hash!='#hq'){slow+=(dt-slow)*.04;if(++seen>70&&slow>.03&&Q>.55){Q*=.78;seen=0;size()}}want=where();cur=still?want:cur+(want-cur)*(1-Math.exp(-7.5*dt));
+// Speed check, once a second after the start-up work: below 24 frames a second, draw fewer pixels, and if that isn't enough, use
+// the pictures. A phone in low power mode runs at 30, which is fine. Gaps from a hidden tab don't count.
+let last=0,sum=0,n0=0,t0=0;function pace(ms,gap){if(!t0)t0=ms;if(gap>1.5||document.hidden){sum=n0=0;return true}if(ms-t0<1800)return true;sum+=gap;n0++;if(sum<1.2)return true;const slow=sum/n0;sum=n0=0;if(slow<.042)return true;if(slow>.14||Q<.62){flat();return false}Q*=.78;size();return true}
+function draw(ms){if(flatOn)return;const t=still?2:ms/1000,gap=t-last,dt=Math.min(.25,Math.max(0,gap));last=t;if(!still&&!HQ&&!dive&&!pace(ms,gap))return;want=where();cur=still?want:cur+(want-cur)*(1-Math.exp(-7.5*dt));
  const i=Math.min(4,Math.floor(cur)),f=cur-i,a=K[i],b=K[i+1],n=mix(a.n,b.n,f);
  cam.position.fromArray(a.p).lerp(v.fromArray(b.p),f);if(i>0&&i<4)cam.position.y+=Math.sin(f*Math.PI)*5;
  tg.fromArray(a.t).lerp(v.fromArray(b.t),f);const o=Math.min(1,Math.max(0,1-cur,cur-4));cam.position.multiplyScalar(1+(pull-1)*o);mob?cam.setViewOffset(W,H,0,H*.17,W,H):cam.setViewOffset(W,H,-W*mix(.17,side,o),0,W,H);cam.position.x+=px*1.2;cam.position.y+=-py*.8;cam.lookAt(tg);
@@ -212,7 +238,7 @@ let last=0,slow=.016,seen=0;function draw(ms){const t=still?2:ms/1000,dt=Math.mi
  for(const o of screens){const d=Math.abs(cur-o.at),near=ss(1.25-d*1.3),up=cur<.5||cur>4.5?1:near;o.g.position.y=.6-(1-up)*(o.h+2.5);o.l.intensity=(o.at==3?26:150)*up;const N=o.pl.length,q=still?0:(t/4.5)%N,j=Math.floor(q),f=ss((q-j-.82)/.18);o.pl.forEach((m,i)=>{if(i)m.opacity=i==j?1:i==(j+1)%N?f:0;m.visible=true});if(N>1&&j==N-1)o.pl[j].opacity=1-f}
  for(const o of bills){o.visible=!!o.material.map&&(cam.position.y>26||Math.abs(cur-o.userData.at)<.6);o.rotation.y=Math.atan2(cam.position.x-o.position.x,cam.position.z-o.position.z)}
  ycats.forEach((o,k)=>o.position.y=o.userData.y+Math.abs(Math.sin(t*2.4+k*1.3))**4*.7);cc.forEach((o,k)=>o.position.y=o.userData.y+Math.max(0,Math.sin(t*1.8-k*1.1))**6*.5);ball0.position.y=ball0.userData.y+Math.abs(Math.sin(t*1.9))*1.9;ball0.rotation.z=t*1.5;
- const fill=cur<1.2?2:ss((cur-2.1)/.9)*1.55;pieces.forEach((q,k)=>{const e=Math.min(1,Math.max(0,fill*1.05-k*.06)),u=1-e;q.position.set(Math.sin(k*2.3)*u*7,u*u*26+(e==1&&!still?Math.max(0,Math.sin(t*1.6-k*.63))**12*.25:0),u*9);q.rotation.z=u*(k%2?1.6:-1.6);q.visible=e>.01});
+ const fill=cur<1.2?2:ss((cur-2.1)/.9)*1.55;pieces.forEach((q,k)=>{const e=Math.min(1,Math.max(0,fill*1.05-k*.06)),u=1-e;q.position.set(Math.sin(k*2.3)*u*7,u*u*26+(e==1&&!still?Math.max(0,Math.sin(t*1.6-k*.63))**12*.25:0),u*9);q.rotation.z=u*(k%2?1.6:-1.6);q.visible=e>.01});tray.visible=cur<.6||cur>1.6;/* else it peeks into YarnToss's view */
  {const ph=still?.2:(t%11)/11,near=Math.abs(cur-4)<1;let a=0,z=1;if(ph>.42&&ph<.6)a=((ph-.42)/.18)**2.4*1.9;if(ph>=.6){a=1.9;z=1-ss((ph-.6)/.06)}if(ph>.86){a=0;z=ss((ph-.86)/.1)}
   tp.hp.rotation.z=-a;tp.hp.scale.setScalar(Math.max(.001,z));
   // the falling part feeds the blobs, and the houses get their colour
@@ -221,14 +247,12 @@ let last=0,slow=.016,seen=0;function draw(ms){const t=still?2:ms/1000,dt=Math.mi
   tp.riders.forEach((b,k)=>{const q=((still?.1:t*.055)+k*.25)%1;tp.rail.getPoint(q,b.position);b.position.y+=.18;b.rotation.y=Math.atan2(cam.position.x-tp.g.position.x-b.position.x,cam.position.z-tp.g.position.z-b.position.z);b.scale.setScalar(.72*Math.min(1,q*14,(1-q)*14)+.001)});
   tp.crew.forEach((b,k)=>{const j=still?0:Math.max(0,Math.sin(t*3+k*1.9)),y=j*j*(fed>.05&&ph<.86?1.5:.6);b.position.y=y;b.rotation.y=Math.atan2(cam.position.x-tp.g.position.x-b.position.x,cam.position.z-tp.g.position.z-b.position.z);b.userData.b.scale.set(1-.12*j,1+.16*j,1-.12*j)})}
  for(const[g,k]of cars){const s=(t*(5+k%3)+k*17)%58-29,l=k%2?1.4:-1.4;if(k%4<2){g.position.set(k%2?s:-s,.7+Math.sin(t*3+k)*.08,l);g.rotation.y=k%2?0:Math.PI}else{g.position.set(-l,.7,k%2?s:-s);g.rotation.y=k%2?-Math.PI/2:Math.PI/2}const e=Math.min(1,(29-Math.abs(s))/3);g.scale.setScalar(Math.max(.001,e))}
- signs.forEach((o,k)=>{const d=cur-(k+1),q=Math.max(0,1-Math.max(0,Math.abs(d)-.12)*3.2);o.style.opacity=q;o.parentNode.style.setProperty('--v',q);o.style.transform=`translateY(${d<0?(1-q)*90:-(1-q)*90}px)`;o.style.visibility=q<.02?'hidden':'visible'});
- hero.parentNode.style.setProperty('--v',Math.max(0,1-cur*4));hero.style.opacity=Math.max(0,1-cur*5);hero.style.transform=`translateY(${-cur*160}px)`;hero.style.visibility=cur>.2?'hidden':'visible';
- const at=Math.round(cur);nav.forEach((o,k)=>o.classList.toggle('on',[1,2,4,3][k]==at));$('#map').style.visibility=cur>.6&&cur<4.6?'visible':'hidden';const hd=$('#hd').classList,ft=$('#contact').offsetTop-60;hd.toggle('flat',scrollY>tops[5]+H*.6&&scrollY<=ft);hd.toggle('dark',scrollY>ft);
+ ui();
  if(scrollY<$('#contact').offsetTop)post.draw(t)}
 let queued=0;function kick(){if(still&&!queued){queued=1;requestAnimationFrame(t=>{queued=0;draw(t)})}}
-if(!still)OPEN.forEach((_,k)=>link(k).addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button)return;e.preventDefault();if(!dive)start(k)}));
-addEventListener('pageshow',e=>{if(e.persisted&&dive){dive.img.remove();dive=null;root.style.setProperty('--ui',1);gl.setAnimationLoop(draw)}});
+if(!still)OPEN.forEach((_,k)=>link(k).addEventListener('click',e=>{if(flatOn||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button)return;e.preventDefault();if(!dive)start(k)}));
+addEventListener('pageshow',e=>{if(e.persisted&&dive&&!flatOn){dive.img.remove();dive=null;root.style.setProperty('--ui',1);gl.setAnimationLoop(draw)}});
 size();cur=where();paint('fresh');addEventListener('resize',()=>{size();kick()});addEventListener('scroll',kick,{passive:true});
-if(!still){addEventListener('pointermove',e=>{px+=((e.clientX/W-.5)-px)*.2;py+=((e.clientY/H-.5)-py)*.2});gl.setAnimationLoop(draw)}else kick();
-}
+if(!still){addEventListener('pointermove',e=>{if(e.pointerType!='mouse')return;px+=((e.clientX/W-.5)-px)*.2;py+=((e.clientY/H-.5)-py)*.2});gl.setAnimationLoop(draw)}else kick();
+}catch(e){console.warn(e);flat()}
 }
