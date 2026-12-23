@@ -25,20 +25,28 @@ const T=window.THREE,still=matchMedia('(prefers-reduced-motion:reduce)').matches
 const canvas=$('#gl'),HQ=location.hash=='#hq',root=document.documentElement;let gl,W,H,tops,cur=0,want=0,dive=null;
 const secs=['#top','#yarntoss','#catcafe','#loaf','#toppleblobs','#about'].map($),signs=[...document.querySelectorAll('.sign')],nav=[...$('#map').children],hero=$('#top .in');
 const ss=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)};
-function where(){const y=scrollY;let i=0;while(i<4&&y>=tops[i+1])i++;const len=tops[i+1]-tops[i],q=(y-tops[i])/len;return i+ss((q-(i?.42:.25))/(i?.58:.75))}
-const measure=()=>tops=secs.map(s=>s.offsetTop);
+function where(){const y=scrollY;let i=0;while(i<4&&y>=tops[i+1])i++;const len=tops[i+1]-tops[i],q=(y-tops[i])/len;return i+ss(q)}
+let rests=[];const measure=()=>{tops=secs.map(s=>s.offsetTop);rests=[...tops.slice(0,5),tops[5]+$('#about .in').offsetTop-innerHeight*.18]};
+// The page never rests between two corners: when the visitor lets go there, it glides on the way they were going. It only
+// starts once their own scroll has stopped, and never blocks it. (CSS scroll-snap can't do this: one notch of a mouse wheel
+// springs back, and swipes get stuck at the last corner.) After the words at the end, scrolling is free.
+if(!still){let y0=scrollY,from=y0,dir=1,idle=0,down=0;const wait=()=>{clearTimeout(idle);idle=setTimeout(()=>{const y=scrollY;if(down||dive||!tops)return;
+  const i=rests.findIndex(r=>r>y+2);if(i<1||y-rests[i-1]<2){from=y;return}
+  const far=Math.abs(y-from)>24;from=y;scrollTo({top:rests[(dir>0)==far?i:i-1],behavior:'smooth'})},110)};
+ addEventListener('scroll',()=>{const y=scrollY;if(Math.abs(y-y0)>.5)dir=y>y0?1:-1;y0=y;wait()},{passive:true});
+ addEventListener('touchstart',()=>{down=1},{passive:true});for(const n of['touchend','touchcancel'])addEventListener(n,e=>{down=e.touches.length;wait()},{passive:true})}
 // the words, the corner map and the header follow the scroll in both versions
 function ui(){
  signs.forEach((o,k)=>{const d=cur-(k+1),q=Math.max(0,1-Math.max(0,Math.abs(d)-.12)*3.2);o.style.opacity=q;o.parentNode.style.setProperty('--v',q);o.style.transform=`translateY(${d<0?(1-q)*90:-(1-q)*90}px)`;o.style.visibility=q<.02?'hidden':'visible'});
  hero.parentNode.style.setProperty('--v',Math.max(0,1-cur*4));hero.style.opacity=Math.max(0,1-cur*5);hero.style.transform=`translateY(${-cur*160}px)`;hero.style.visibility=cur>.2?'hidden':'visible';
- const at=Math.round(cur);nav.forEach((o,k)=>o.classList.toggle('on',[1,2,4,3][k]==at));$('#map').style.visibility=cur>.6&&cur<4.6?'visible':'hidden';const hd=$('#hd').classList,ft=$('#contact').offsetTop-60;hd.toggle('flat',scrollY>tops[5]+H*.6&&scrollY<=ft);hd.toggle('dark',scrollY>ft);
+ const at=Math.round(cur);nav.forEach((o,k)=>o.classList.toggle('on',[1,2,4,3][k]==at));$('#map').style.visibility=cur>.6&&cur<4.6?'visible':'hidden';const hd=$('#hd').classList,ft=$('#contact').offsetTop-60;hd.toggle('flat',scrollY>tops[5]+H*.35&&scrollY<=ft);hd.toggle('dark',scrollY>ft);
 }
 // Without 3D: the same trip between pictures of the scene (img/still-*, -m for tall windows), fading and slowly zooming.
 let flatOn=0;function flat(){if(flatOn)return;flatOn=1;if(gl)gl.setAnimationLoop(null);if(dive){location.href=dive.href;return}
  root.classList.add('no3d');const box=document.createElement('div');box.id='flat';box.setAttribute('aria-hidden','true');
  box.innerHTML=['top','yarntoss','catcafe','loaf','topple'].map(n=>`<picture><source media="(max-aspect-ratio:1/1)" srcset="/assets/night/img/still-${n}-m.webp"><img src="/assets/night/img/still-${n}.webp" alt="" decoding="async"></picture>`).join('');canvas.after(box);
  const L=[...box.children].map(p=>p.firstElementChild.nextElementSibling);let last=0,run=0;
- const step=ms=>{const dt=Math.min(.05,(ms-last)/1000);last=ms;want=where();cur=still||Math.abs(want-cur)<.002?want:cur+(want-cur)*(1-Math.exp(-7.5*dt));
+ const step=ms=>{const dt=Math.min(.05,(ms-last)/1000);last=ms;want=where();cur=still||Math.abs(want-cur)<.002?want:cur+(want-cur)*(1-Math.exp(-5.5*dt));
   const i=Math.min(4,Math.floor(cur)),f=cur-i,n=ss((f-.2)/.6),up=(i+1)%5;
   L.forEach((m,k)=>{const on=k==i&&n<1||k==up&&n>0;m.style.visibility=on?'visible':'hidden';m.style.zIndex=k==up?1:0;if(on){m.style.opacity=k==up?n:1;m.style.transform=still?'':`scale(${k==up?1.12-.12*f:1+.35*f})`}});
   ui();if(cur!=want)requestAnimationFrame(step);else run=0},go=()=>{if(!run){run=1;last=performance.now();requestAnimationFrame(step)}};
@@ -217,7 +225,7 @@ const v=new T.Vector3(),tg=new T.Vector3(),c1=new T.Color(),c1w=new T.Color('#ff
 // Speed check, once a second after the start-up work: below 24 frames a second, draw fewer pixels, and if that isn't enough, use
 // the pictures. A phone in low power mode runs at 30, which is fine. Gaps from a hidden tab don't count.
 let last=0,sum=0,n0=0,t0=0;function pace(ms,gap){if(!t0)t0=ms;if(gap>1.5||document.hidden){sum=n0=0;return true}if(ms-t0<1800)return true;sum+=gap;n0++;if(sum<1.2)return true;const slow=sum/n0;sum=n0=0;if(slow<.042)return true;if(slow>.14||Q<.62){flat();return false}Q*=.78;size();return true}
-function draw(ms){if(flatOn)return;const t=still?2:ms/1000,gap=t-last,dt=Math.min(.25,Math.max(0,gap));last=t;if(!still&&!HQ&&!dive&&!pace(ms,gap))return;want=where();cur=still?want:cur+(want-cur)*(1-Math.exp(-7.5*dt));
+function draw(ms){if(flatOn)return;const t=still?2:ms/1000,gap=t-last,dt=Math.min(.25,Math.max(0,gap));last=t;if(!still&&!HQ&&!dive&&!pace(ms,gap))return;want=where();cur=still?want:cur+(want-cur)*(1-Math.exp(-5.5*dt));
  const i=Math.min(4,Math.floor(cur)),f=cur-i,a=K[i],b=K[i+1],n=mix(a.n,b.n,f);
  cam.position.fromArray(a.p).lerp(v.fromArray(b.p),f);if(i>0&&i<4)cam.position.y+=Math.sin(f*Math.PI)*5;
  tg.fromArray(a.t).lerp(v.fromArray(b.t),f);const o=Math.min(1,Math.max(0,1-cur,cur-4));cam.position.multiplyScalar(1+(pull-1)*o);mob?cam.setViewOffset(W,H,0,H*.17,W,H):cam.setViewOffset(W,H,-W*mix(.17,side,o),0,W,H);cam.position.x+=px*1.2;cam.position.y+=-py*.8;cam.lookAt(tg);
@@ -246,7 +254,8 @@ function draw(ms){if(flatOn)return;const t=still?2:ms/1000,gap=t-last,dt=Math.mi
   tp.homes.forEach(([m,c],k)=>{const f=still?1:Math.max(0,Math.min(1,fed*2.2-k*.25));m[0].color.set('#a9a5b5').lerp(c1w,f);m[1].color.set('#8d8999').lerp(c,f)});
   tp.riders.forEach((b,k)=>{const q=((still?.1:t*.055)+k*.25)%1;tp.rail.getPoint(q,b.position);b.position.y+=.18;b.rotation.y=Math.atan2(cam.position.x-tp.g.position.x-b.position.x,cam.position.z-tp.g.position.z-b.position.z);b.scale.setScalar(.72*Math.min(1,q*14,(1-q)*14)+.001)});
   tp.crew.forEach((b,k)=>{const j=still?0:Math.max(0,Math.sin(t*3+k*1.9)),y=j*j*(fed>.05&&ph<.86?1.5:.6);b.position.y=y;b.rotation.y=Math.atan2(cam.position.x-tp.g.position.x-b.position.x,cam.position.z-tp.g.position.z-b.position.z);b.userData.b.scale.set(1-.12*j,1+.16*j,1-.12*j)})}
- for(const[g,k]of cars){const s=(t*(5+k%3)+k*17)%58-29,l=k%2?1.4:-1.4;if(k%4<2){g.position.set(k%2?s:-s,.7+Math.sin(t*3+k)*.08,l);g.rotation.y=k%2?0:Math.PI}else{g.position.set(-l,.7,k%2?s:-s);g.rotation.y=k%2?-Math.PI/2:Math.PI/2}const e=Math.min(1,(29-Math.abs(s))/3);g.scale.setScalar(Math.max(.001,e))}
+ // the cars drive in the opening view only, and are gone by the first game: less to draw
+ const jam=1-ss((cur-.15)/.5);for(const[g,k]of cars){g.visible=jam>0;if(!jam)continue;const s=(t*(5+k%3)+k*17)%58-29,l=k%2?1.4:-1.4;if(k%4<2){g.position.set(k%2?s:-s,.7+Math.sin(t*3+k)*.08,l);g.rotation.y=k%2?0:Math.PI}else{g.position.set(-l,.7,k%2?s:-s);g.rotation.y=k%2?-Math.PI/2:Math.PI/2}const e=jam*Math.min(1,(29-Math.abs(s))/3);g.scale.setScalar(Math.max(.001,e))}
  ui();
  if(scrollY<$('#contact').offsetTop)post.draw(t)}
 let queued=0;function kick(){if(still&&!queued){queued=1;requestAnimationFrame(t=>{queued=0;draw(t)})}}

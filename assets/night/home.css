@@ -12,7 +12,7 @@ header a{text-decoration:none;min-height:44px;display:inline-flex;align-items:ce
 header .logo{margin-right:auto;gap:12px;font-weight:600;font-size:17px}.mark{flex:none;width:24px;fill:none;stroke:currentColor;stroke-width:9}
 header.flat{background:var(--bg)}
 main{position:relative;z-index:2;pointer-events:none}main a{pointer-events:auto}
-.stop{height:230vh}#top{height:170vh}
+.stop{height:140vh;height:140svh}
 .stop>div{position:sticky;top:0;height:100vh;height:100svh;display:flex;align-items:center;padding:90px max(5vw,16px) 40px}
 /* the scene falls into shadow behind the words, so they need no box */
 .stop>div::before{content:"";position:fixed;inset:0 38% 0 0;background:linear-gradient(90deg,#070b18d9,#070b18a6 45%,#070b1800);opacity:var(--v,1)}
@@ -30,8 +30,8 @@ main{position:relative;z-index:2;pointer-events:none}main a{pointer-events:auto}
 #map{position:fixed;z-index:6;right:max(5vw,16px);bottom:36px;width:52px;height:52px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #map a{border:0 solid;opacity:.35;transition:opacity .4s}#map a.on{opacity:1}
 #map a:nth-child(1){border-width:2px 0 0 2px}#map a:nth-child(2){border-width:2px 2px 0 0}#map a:nth-child(3){border-width:0 0 2px 2px}#map a:nth-child(4){border-width:0 2px 2px 0}
-#about{padding:85vh max(5vw,16px) 13vh}#about .in{padding:0}
-#about::before{content:"";position:absolute;left:0;right:0;bottom:0;height:75vh;background:linear-gradient(#0b112400,var(--bg) 62%)}#about{position:relative}
+#about{padding:60vh max(5vw,16px) 13vh}#about .in{padding:0}
+#about::before{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(100% - 20vh);background:linear-gradient(#0b112400,var(--bg) 62%)}#about{position:relative}
 #about h2{font-size:clamp(36px,4.5vw,72px);font-weight:600;line-height:1;letter-spacing:-.035em}
 .vals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;margin-top:52px}.vals div{border-top:1px solid #ffffff66;padding-top:18px}
 .vals h3{font-size:21px;font-weight:600;margin-bottom:6px}.vals p{max-width:24em;color:var(--soft)}

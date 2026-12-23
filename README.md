@@ -55,6 +55,9 @@ design in `/assets/night/`. They don't load `style.css` or `site.js`; every othe
 - `home.css`, `home.js`: the home page. `home.js` draws the intersection with three.js
   (`three.min.js`, r160, MIT, self-hosted). Scrolling moves the camera between the key frames in `K`,
   one corner per game, and "Meet <game>" flies into that corner's screen before its page opens.
+  When a visitor stops scrolling between two corners, the page glides on to the next one (`rests`). Don't
+  replace this with CSS scroll-snap: mouse wheels spring back and swipes get stuck at the last corner.
+  The cars drive only in the opening view, to keep the corners light.
 - `game.css`, `game.js`: the game pages. The first pictures in `.dev` are in the same order as `SHOT` in
   `home.js`, so the page opens on the gameplay you flew into. Change both together.
 - **Without 3D** (none available, too slow, no graphics card, or it crashes), `home.js` switches to
