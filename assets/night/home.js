@@ -26,14 +26,22 @@ const canvas=$('#gl'),HQ=location.hash=='#hq',root=document.documentElement;let 
 const secs=['#top','#yarntoss','#catcafe','#loaf','#toppleblobs','#about'].map($),signs=[...document.querySelectorAll('.sign')],nav=[...$('#map').children],hero=$('#top .in');
 const ss=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)};
 function where(){const y=scrollY;let i=0;while(i<4&&y>=tops[i+1])i++;const len=tops[i+1]-tops[i],q=(y-tops[i])/len;return i+ss(q)}
-let rests=[];const measure=()=>{tops=secs.map(s=>s.offsetTop);rests=[...tops.slice(0,5),tops[5]+$('#about .in').offsetTop-innerHeight*.18]};
-// The page never rests between two corners: when the visitor lets go there, it glides on the way they were going. It only
-// starts once their own scroll has stopped, and never blocks it. (CSS scroll-snap can't do this: one notch of a mouse wheel
-// springs back, and swipes get stuck at the last corner.) After the words at the end, scrolling is free.
-if(!still){let y0=scrollY,from=y0,dir=1,idle=0,down=0;const wait=()=>{clearTimeout(idle);idle=setTimeout(()=>{const y=scrollY;if(down||dive||!tops)return;
-  const i=rests.findIndex(r=>r>y+2);if(i<1||y-rests[i-1]<2){from=y;return}
-  const far=Math.abs(y-from)>24;from=y;scrollTo({top:rests[(dir>0)==far?i:i-1],behavior:'smooth'})},110)};
- addEventListener('scroll',()=>{const y=scrollY;if(Math.abs(y-y0)>.5)dir=y>y0?1:-1;y0=y;wait()},{passive:true});
+// Moving between corners is one motion: a few pixels of scroll in a direction choose the next corner (seat), and the scene and
+// the words travel there smoothly (go), however uneven the scroll itself is. The words are pinned (.pin in home.css), so the page
+// catching up behind them doesn't show: it glides to the corner's own place (rests) once the visitor's scroll has stopped, and
+// never blocks it. CSS scroll-snap can't do this: one notch of a mouse wheel springs back, and swipes get stuck at the last corner.
+// After the words at the end, scrolling is free.
+let rests=[],seat=0,wide=0;const measure=()=>{tops=secs.map(s=>s.offsetTop);rests=[...tops.slice(0,5),tops[5]+$('#about .in').offsetTop-innerHeight*.18];
+ // turning the phone moves every corner: stay on the same one
+ if(wide&&wide!=innerWidth&&!still&&seat<5)scrollTo({top:rests[seat],behavior:'instant'});wide=innerWidth};
+const near=()=>{let b=0;rests.forEach((r,i)=>{if(Math.abs(r-scrollY)<Math.abs(rests[b]-scrollY)||scrollY>=r)b=i});return b};
+let speed=0;const go=dt=>{if(still)return cur=want=where();want=seat;for(let n=Math.ceil(dt/.017),h=dt/n;n>0;n--){speed+=(38*(want-cur)-12.4*speed)*h;cur=Math.min(5,Math.max(0,cur+speed*h))}if(Math.abs(want-cur)<.001&&Math.abs(speed)<.01){cur=want;speed=0}return cur};
+if(!still){root.classList.add('pin');let y0=scrollY,from=y0,dir=1,idle=0,down=0;const wait=()=>{clearTimeout(idle);idle=setTimeout(()=>{const y=scrollY;if(down||dive||!tops)return;
+  if(y>rests[5]||Math.abs(y-rests[seat])<2){from=y;return}scrollTo({top:rests[seat],behavior:'smooth'})},110)};
+ addEventListener('scroll',()=>{const y=scrollY;if(!tops)return;if(Math.abs(y-y0)>.5)dir=y>y0?1:-1;y0=y;
+  // which corner: the one just reached, or the next one in this direction once the scroll is clearly on its way
+  if(y>=rests[5])seat=5;else{const at=rests.findIndex(r=>Math.abs(r-y)<=12);if(at>=0){if(at==0||Math.abs(at-seat)>1||Math.abs(y-rests[at])<2)seat=at}else{const i=rests.findIndex(r=>r>y);seat=dir>0?i:Math.max(0,i-1)}}
+  wait()},{passive:true});
  addEventListener('touchstart',()=>{down=1},{passive:true});for(const n of['touchend','touchcancel'])addEventListener(n,e=>{down=e.touches.length;wait()},{passive:true})}
 // the words, the corner map and the header follow the scroll in both versions
 function ui(){
@@ -46,11 +54,11 @@ let flatOn=0;function flat(){if(flatOn)return;flatOn=1;if(gl)gl.setAnimationLoop
  root.classList.add('no3d');const box=document.createElement('div');box.id='flat';box.setAttribute('aria-hidden','true');
  box.innerHTML=['top','yarntoss','catcafe','loaf','topple'].map(n=>`<picture><source media="(max-aspect-ratio:1/1)" srcset="/assets/night/img/still-${n}-m.webp"><img src="/assets/night/img/still-${n}.webp" alt="" decoding="async"></picture>`).join('');canvas.after(box);
  const L=[...box.children].map(p=>p.firstElementChild.nextElementSibling);let last=0,run=0;
- const step=ms=>{const dt=Math.min(.05,(ms-last)/1000);last=ms;want=where();cur=still||Math.abs(want-cur)<.002?want:cur+(want-cur)*(1-Math.exp(-5.5*dt));
+ const step=ms=>{const dt=Math.min(.05,(ms-last)/1000);last=ms;go(dt);
   const i=Math.min(4,Math.floor(cur)),f=cur-i,n=ss((f-.2)/.6),up=(i+1)%5;
   L.forEach((m,k)=>{const on=k==i&&n<1||k==up&&n>0;m.style.visibility=on?'visible':'hidden';m.style.zIndex=k==up?1:0;if(on){m.style.opacity=k==up?n:1;m.style.transform=still?'':`scale(${k==up?1.12-.12*f:1+.35*f})`}});
-  ui();if(cur!=want)requestAnimationFrame(step);else run=0},go=()=>{if(!run){run=1;last=performance.now();requestAnimationFrame(step)}};
- const size=()=>{W=innerWidth;H=innerHeight;measure();go()};size();cur=where();addEventListener('scroll',go,{passive:true});addEventListener('resize',size);addEventListener('load',size)}
+  ui();if(cur!=want||speed)requestAnimationFrame(step);else run=0},wake=()=>{if(!run){run=1;last=performance.now();requestAnimationFrame(step)}};
+ const size=()=>{W=innerWidth;H=innerHeight;measure();wake()};size();if(!still&&!cur)cur=seat=near();addEventListener('scroll',wake,{passive:true});addEventListener('resize',size);addEventListener('load',size)}
 // failIfMajorPerformanceCaveat: a computer drawing 3D without its graphics card gets the pictures, not a slideshow
 try{gl=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance',failIfMajorPerformanceCaveat:!HQ})}catch(e){flat()}
 if(gl)try{
@@ -156,9 +164,11 @@ const tp={};
  const crew=[['#2fc566',5.4,-5,1.05],['#ff8f1f',7.4,-1.2,.85]].map(([c,x,z,r])=>{const b=TB.blob(T,c,r);b.position.set(x,0,z);b.rotation.y=.75+Math.PI/2+.0;g.add(b);return b});
  const homes=[[-6.6,-5.6,'#ff8f1f'],[-7,-.8,'#2f8cff'],[-6.4,5.8,'#f0325a'],[-.6,7,'#ffd92e'],[5.6,6.4,'#a04dff']].map(([x,z,c],i)=>{const m=[new T.MeshStandardMaterial({roughness:.8}),new T.MeshStandardMaterial({roughness:.8})],h=group(x,0,z,g);h.rotation.y=.785+(i>2?1.57:0);add(rr(2.6,2.4,2,.3),m[0],0,0,0,h);add(new T.ConeGeometry(2.35,1.8,4),m[1],0,3,0,h).rotation.y=.785;return[m,new T.Color(c)]});
  Object.assign(tp,{hp,rail,riders,crew,homes,g});const l=new T.PointLight('#dfe4ff',42,34,1.3);l.position.set(9,7,-9);g.add(l)}
-// traffic: dark cars, long trails of light
+// traffic: dark cars, long trails of light. One per lane, all at one speed: the cross street's pair goes through half a loop after
+// the other pair, so they never meet. The loop is longer than the road, which leaves quiet moments.
+const LOOP=90,PHASE=[0,.08,.5,.58];
 tone=null;const cars=[],tg0=new T.PlaneGeometry(1,1),trailT=(()=>{const k=document.createElement('canvas');k.width=128;k.height=16;const x=k.getContext('2d'),g=x.createLinearGradient(0,0,128,0);g.addColorStop(0,'#000');g.addColorStop(1,'#fff');x.fillStyle=g;x.fillRect(0,0,128,16);const t=new T.CanvasTexture(k);t.colorSpace=T.SRGBColorSpace;return t})();
-for(let i=0;i<6;i++){const g=group(0,.7,0);add(rr(2.7,1.25,.42,.5),new T.MeshStandardMaterial({color:'#0b0f1c',roughness:.18,metalness:.8,envMapIntensity:1.6}),0,-.55,0,g);add(rr(1.4,1,.3,.4),new T.MeshStandardMaterial({color:'#05070e',roughness:.08,metalness:.9,envMapIntensity:2}),-.15,-.02,0,g);
+for(let i=0;i<4;i++){const g=group(0,.7,0);add(rr(2.7,1.25,.42,.5),new T.MeshStandardMaterial({color:'#0b0f1c',roughness:.18,metalness:.8,envMapIntensity:1.6}),0,-.55,0,g);add(rr(1.4,1,.3,.4),new T.MeshStandardMaterial({color:'#05070e',roughness:.08,metalness:.9,envMapIntensity:2}),-.15,-.02,0,g);
  for(const s of[-1,1]){const L=(c,k,x)=>{const o=add(box(.08,.1,.3),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(k)}),x,-.28,s*.42,g);o.castShadow=false};L('#fff1d6',5,1.47);L('#ff2a2a',5,-1.47);
   const t=new T.Mesh(tg0,new T.MeshBasicMaterial({map:trailT,color:new T.Color('#ff3b30').multiplyScalar(2.2),transparent:true,blending:T.AdditiveBlending,depthWrite:false}));t.rotation.x=-Math.PI/2;t.scale.set(9,.16,1);t.position.set(-5.9,-.42,s*.42);g.add(t)}
  const b=new T.Mesh(tg0,new T.MeshBasicMaterial({map:trailT,color:'#ffe9c4',transparent:true,opacity:.35,blending:T.AdditiveBlending,depthWrite:false}));b.rotation.set(-Math.PI/2,0,Math.PI);b.scale.set(6,2,1);b.position.set(4.6,-.66,0);g.add(b);cars.push([g,i])}
@@ -225,7 +235,7 @@ const v=new T.Vector3(),tg=new T.Vector3(),c1=new T.Color(),c1w=new T.Color('#ff
 // Speed check, once a second after the start-up work: below 24 frames a second, draw fewer pixels, and if that isn't enough, use
 // the pictures. A phone in low power mode runs at 30, which is fine. Gaps from a hidden tab don't count.
 let last=0,sum=0,n0=0,t0=0;function pace(ms,gap){if(!t0)t0=ms;if(gap>1.5||document.hidden){sum=n0=0;return true}if(ms-t0<1800)return true;sum+=gap;n0++;if(sum<1.2)return true;const slow=sum/n0;sum=n0=0;if(slow<.042)return true;if(slow>.14||Q<.62){flat();return false}Q*=.78;size();return true}
-function draw(ms){if(flatOn)return;const t=still?2:ms/1000,gap=t-last,dt=Math.min(.25,Math.max(0,gap));last=t;if(!still&&!HQ&&!dive&&!pace(ms,gap))return;want=where();cur=still?want:cur+(want-cur)*(1-Math.exp(-5.5*dt));
+function draw(ms){if(flatOn)return;const t=still?2:ms/1000,gap=t-last,dt=Math.min(.25,Math.max(0,gap));last=t;if(!still&&!HQ&&!dive&&!pace(ms,gap))return;go(Math.min(.1,dt));
  const i=Math.min(4,Math.floor(cur)),f=cur-i,a=K[i],b=K[i+1],n=mix(a.n,b.n,f);
  cam.position.fromArray(a.p).lerp(v.fromArray(b.p),f);if(i>0&&i<4)cam.position.y+=Math.sin(f*Math.PI)*5;
  tg.fromArray(a.t).lerp(v.fromArray(b.t),f);const o=Math.min(1,Math.max(0,1-cur,cur-4));cam.position.multiplyScalar(1+(pull-1)*o);mob?cam.setViewOffset(W,H,0,H*.17,W,H):cam.setViewOffset(W,H,-W*mix(.17,side,o),0,W,H);cam.position.x+=px*1.2;cam.position.y+=-py*.8;cam.lookAt(tg);
@@ -255,13 +265,13 @@ function draw(ms){if(flatOn)return;const t=still?2:ms/1000,gap=t-last,dt=Math.mi
   tp.riders.forEach((b,k)=>{const q=((still?.1:t*.055)+k*.25)%1;tp.rail.getPoint(q,b.position);b.position.y+=.18;b.rotation.y=Math.atan2(cam.position.x-tp.g.position.x-b.position.x,cam.position.z-tp.g.position.z-b.position.z);b.scale.setScalar(.72*Math.min(1,q*14,(1-q)*14)+.001)});
   tp.crew.forEach((b,k)=>{const j=still?0:Math.max(0,Math.sin(t*3+k*1.9)),y=j*j*(fed>.05&&ph<.86?1.5:.6);b.position.y=y;b.rotation.y=Math.atan2(cam.position.x-tp.g.position.x-b.position.x,cam.position.z-tp.g.position.z-b.position.z);b.userData.b.scale.set(1-.12*j,1+.16*j,1-.12*j)})}
  // the cars drive in the opening view only, and are gone by the first game: less to draw
- const jam=1-ss((cur-.15)/.5);for(const[g,k]of cars){g.visible=jam>0;if(!jam)continue;const s=(t*(5+k%3)+k*17)%58-29,l=k%2?1.4:-1.4;if(k%4<2){g.position.set(k%2?s:-s,.7+Math.sin(t*3+k)*.08,l);g.rotation.y=k%2?0:Math.PI}else{g.position.set(-l,.7,k%2?s:-s);g.rotation.y=k%2?-Math.PI/2:Math.PI/2}const e=jam*Math.min(1,(29-Math.abs(s))/3);g.scale.setScalar(Math.max(.001,e))}
+ const jam=1-ss((cur-.15)/.5);for(const[g,k]of cars){g.visible=jam>0;if(!jam)continue;const s=(t*6.5/LOOP+PHASE[k])%1*LOOP-LOOP/2;if(Math.abs(s)>=23){g.visible=false;continue}const l=k%2?1.4:-1.4;if(k<2){g.position.set(k%2?s:-s,.7+Math.sin(t*3+k)*.08,l);g.rotation.y=k%2?0:Math.PI}else{g.position.set(-l,.7,k%2?s:-s);g.rotation.y=k%2?-Math.PI/2:Math.PI/2}const e=jam*Math.min(1,(23-Math.abs(s))/3);g.scale.setScalar(Math.max(.001,e))}
  ui();
  if(scrollY<$('#contact').offsetTop)post.draw(t)}
 let queued=0;function kick(){if(still&&!queued){queued=1;requestAnimationFrame(t=>{queued=0;draw(t)})}}
 if(!still)OPEN.forEach((_,k)=>link(k).addEventListener('click',e=>{if(flatOn||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button)return;e.preventDefault();if(!dive)start(k)}));
 addEventListener('pageshow',e=>{if(e.persisted&&dive&&!flatOn){dive.img.remove();dive=null;root.style.setProperty('--ui',1);gl.setAnimationLoop(draw)}});
-size();cur=where();paint('fresh');addEventListener('resize',()=>{size();kick()});addEventListener('scroll',kick,{passive:true});
+size();cur=still?where():seat=near();paint('fresh');addEventListener('resize',()=>{size();kick()});addEventListener('scroll',kick,{passive:true});
 if(!still){addEventListener('pointermove',e=>{if(e.pointerType!='mouse')return;px+=((e.clientX/W-.5)-px)*.2;py+=((e.clientY/H-.5)-py)*.2});gl.setAnimationLoop(draw)}else kick();
 }catch(e){console.warn(e);flat()}
 }

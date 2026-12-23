@@ -14,6 +14,8 @@ header.flat{background:var(--bg)}
 main{position:relative;z-index:2;pointer-events:none}main a{pointer-events:auto}
 .stop{height:140vh;height:140svh}
 .stop>div{position:sticky;top:0;height:100vh;height:100svh;display:flex;align-items:center;padding:90px max(5vw,16px) 40px}
+/* with home.js running, the words stay put and only the scene's own motion moves them */
+.pin .stop>div{position:fixed;left:0;right:0}
 /* the scene falls into shadow behind the words, so they need no box */
 .stop>div::before{content:"";position:fixed;inset:0 38% 0 0;background:linear-gradient(90deg,#070b18d9,#070b18a6 45%,#070b1800);opacity:var(--v,1)}
 .in,.sign{position:relative}
@@ -26,7 +28,10 @@ main{position:relative;z-index:2;pointer-events:none}main a{pointer-events:auto}
 .go{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
 .go a{min-height:46px;display:inline-flex;align-items:center;padding:0 18px;border-radius:6px;font-weight:600;font-size:16px;text-decoration:none;border:1px solid #ffffff8c;transition:background .2s,color .2s}
 .go a:first-child{background:#fff;color:#0b1124;border-color:#fff}.go a:hover{background:#fff;color:#0b1124}.go a:first-child:hover{background:#dfe4f5}
-.sign .go{display:grid;grid-template-columns:auto auto;justify-content:start}.sign .go a{justify-content:center}.sign .go a:first-child{grid-column:1/-1;justify-self:start}
+/* official store badges, unmodified: App Store first, both the same height, at least a quarter of it clear around them (Google's file includes its own margin) */
+.stores{--b:44px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:14px;line-height:0}.stores a{display:block;height:var(--b);border-radius:7px}.stores a:focus-visible{outline:2px solid #fff;outline-offset:4px}.stores img{display:block;height:var(--b);width:auto}
+.stores .gp{width:calc(var(--b)*3.357);overflow:hidden}.stores .gp img{height:calc(var(--b)*1.488);margin:calc(var(--b)*-.244)}.stores .gp:lang(fr){width:calc(var(--b)*3.365)}.stores .gp:lang(fr) img{height:calc(var(--b)*1.302);margin:calc(var(--b)*-.151) 0}
+@media(max-width:1000px),(max-height:479px){.stores{--b:40px;gap:10px}}
 #map{position:fixed;z-index:6;right:max(5vw,16px);bottom:36px;width:52px;height:52px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #map a{border:0 solid;opacity:.35;transition:opacity .4s}#map a.on{opacity:1}
 #map a:nth-child(1){border-width:2px 0 0 2px}#map a:nth-child(2){border-width:2px 2px 0 0}#map a:nth-child(3){border-width:0 0 2px 2px}#map a:nth-child(4){border-width:0 2px 2px 0}

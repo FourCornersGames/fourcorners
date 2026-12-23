@@ -17,6 +17,10 @@ header .logo{margin-right:auto;gap:12px;font-weight:600;font-size:17px}.mark{fle
 .bg{position:fixed;inset:0;z-index:-1;overflow:hidden}.bg img{width:100%;height:100%;object-fit:cover;object-position:60% 50%;opacity:calc(1 - var(--s,0)*.86);transform:scale(calc(1 + var(--s,0)*.14))}
 .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#070b18d9,#070b18a6 30%,#070b1800 62%),linear-gradient(transparent 70%,var(--bg))}
 .go{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+/* official store badges, unmodified: App Store first, both the same height, at least a quarter of it clear around them (Google's file includes its own margin) */
+.stores{--b:44px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:26px;line-height:0}.stores a{display:block;height:var(--b);border-radius:7px}.stores a:focus-visible{outline:2px solid #fff;outline-offset:4px}.stores img{display:block;height:var(--b);width:auto}
+.stores .gp{width:calc(var(--b)*3.357);overflow:hidden}.stores .gp img{height:calc(var(--b)*1.488);margin:calc(var(--b)*-.244)}.stores .gp:lang(fr){width:calc(var(--b)*3.365)}.stores .gp:lang(fr) img{height:calc(var(--b)*1.302);margin:calc(var(--b)*-.151) 0}
+@media(max-width:1000px),(max-height:479px){.stores{--b:40px;gap:10px}}
 .go a,.reelnav button{min-height:46px;display:inline-flex;align-items:center;justify-content:center;padding:0 18px;border-radius:6px;font:600 16px Host,system-ui,sans-serif;text-decoration:none;color:inherit;background:none;border:1px solid #ffffff8c;transition:background .2s,color .2s;cursor:pointer}
 .go a.full{background:#fff;color:#0b1124;border-color:#fff}.go a.full:hover{background:#dfe4f5}.go a:not(.full):hover,.reelnav button:hover{background:#fff;color:#0b1124}
 /* one screen, pinned beside the words from the landing to the last step */
