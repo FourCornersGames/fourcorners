@@ -2,15 +2,16 @@
 {
 const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],root=document.documentElement,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const dev=$('.dev'),shots=[...dev.children],steps=$$('.step'),pin=$('.pin');
-// arriving: the gameplay you flew into fills the view, then pulls back into its screen
-let first=0;try{first=+sessionStorage.getItem('fc-shot')||0;sessionStorage.removeItem('fc-shot')}catch(e){}
-const show=i=>shots.forEach((m,k)=>m.classList.toggle('on',k==i));
-const heroN=+dev.dataset.hero;let slide=first%heroN,at=-1;show(slide);
-function land(){if(still||scrollY>20)return;const r=dev.getBoundingClientRect(),s=Math.max(innerWidth/r.width,innerHeight/r.height)*1.12;
- dev.animate([{transform:`translate(${innerWidth/2-r.left-r.width/2}px,${innerHeight/2-r.top-r.height/2}px) scale(${s})`,filter:'brightness(.12)'},{filter:'brightness(1)',offset:.35},{transform:getComputedStyle(dev).transform,filter:'brightness(1)'}],{duration:1250,easing:'cubic-bezier(.45,0,.12,1)'});
- pin.style.zIndex=4;setTimeout(()=>pin.style.zIndex='',1250);
- for(const e of[$('.hero'),$('header')])e.animate([{opacity:0},{opacity:0,offset:.62},{opacity:1}],{duration:1650})}
-const ready=shots[slide].decode?shots[slide].decode().catch(()=>{}):Promise.resolve();ready.then(land);
+// arriving from the home page: the scripts in the page put the screen where the flight ended, and it settles into place from there
+const flew=root.classList.contains('arrive'),show=i=>shots.forEach((m,k)=>m.classList.toggle('on',k==i));
+const heroN=+dev.dataset.hero;let slide=flew?(+root.dataset.shot||0)%heroN:0,at=-1;show(slide);
+if(flew){const from=dev.style.transform;dev.style.transform='';const to=getComputedStyle(dev).transform;dev.style.transform=from;
+ const go=()=>{dev.style.transform='';dev.animate([{transform:from},{transform:to}],{duration:1050,easing:'cubic-bezier(.5,0,.1,1)'}).finished.then(()=>root.classList.remove('arrive'));
+  for(const e of[$('.hero'),$('header')])e.animate([{opacity:0},{opacity:1}],{duration:600,delay:560,fill:'both'}).finished.then(a=>{root.classList.contains('arrive')?setTimeout(()=>a.cancel(),700):a.cancel()})};
+ // two frames, so the page is on screen before anything moves
+ requestAnimationFrame(()=>requestAnimationFrame(go))}
+// the logo goes back the way you came when it can: the home page is still there, at the same corner
+const depth=history.length;if(flew)$('.logo').addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button||history.length!=depth||location.hash)return;e.preventDefault();history.back()});
 // the pinned screen follows the words
 function scroll(){const wide=innerWidth>860;root.style.setProperty('--s',Math.min(1,scrollY/innerHeight/.95));$('header').classList.toggle('flat',scrollY>innerHeight*(wide?3.6:.5));
  let n=-1;steps.forEach((s,k)=>{const r=s.getBoundingClientRect();if(r.top<innerHeight*.55)n=k});

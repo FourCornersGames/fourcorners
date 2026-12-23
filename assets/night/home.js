@@ -5,7 +5,7 @@
 const FR=document.documentElement.lang=='fr',Y='/yarntoss/img/',C='/catcafe/img/',G='/assets/night/img/'+(FR?'fr/':'');
 const IMG={granny:Y+'granny-knitting.webp',ycat:Y+'cat.webp',yarn:Y+'yarn.webp',chef:C+'chef.webp',cap:C+'regular-captain-whiskers.webp',mochi:C+'regular-mochi.webp'};
 // what plays on each corner's screen, in the same order as the first pictures on the game pages (they open where you flew in)
-const SHOT={yarn:FR?[G+'yarn-kitchen.webp',G+'yarn-beast.webp',G+'yarn-suit.webp']:[Y+'shot-yard.webp',Y+'shot-boss.webp',Y+'shot-kitchen.webp'],cafe:FR?[G+'cafe-day-screen.webp',G+'cafe-band-screen.webp']:[C+'shot-shop.webp',C+'shot-lounge.webp'],loaf:[G+'loaf-1.webp',G+'loaf-2.webp',G+'loaf-3.webp']};
+const SHOT={yarn:FR?[G+'yarn-kitchen.webp',G+'yarn-beast.webp',G+'yarn-suit.webp']:[Y+'shot-yard.webp',Y+'shot-boss.webp',Y+'shot-kitchen.webp'],cafe:FR?[G+'cafe-day.webp',G+'cafe-band.webp']:[C+'shot-shop.webp',C+'shot-lounge.webp'],loaf:[G+'loaf-1.webp',G+'loaf-2.webp',G+'loaf-3.webp']};
 // ToppleBLOBS pieces, shared: sculptures from the game's own level files, and jelly blobs.
 const TB={col:{R:'#f0325a',O:'#ff8f1f',Y:'#ffd92e',G:'#2fc566',B:'#2f8cff',P:'#a04dff',S:'#8d8798'},
  cells(layers){const out=[];layers.forEach((l,y)=>l.forEach((r,z)=>[...r].forEach((c,x)=>{if(TB.col[c])out.push([x-(r.length-1)/2,y,z-(l.length-1)/2,c])})));return out},
@@ -63,8 +63,8 @@ function bill(k,h,x,z,tint,flip){const m=new T.MeshBasicMaterial({alphaTest:.5,s
 const load=new T.TextureLoader(),screens=[];
 function screen(list,w,h,x,z,ry,col,at){const g=group(x,.6,z),r=.32,e=.2,b=rr(w+e*2,.34,h+e*2,.14);add(b,new T.MeshStandardMaterial({color:'#05070d',roughness:.25,metalness:.7}),0,.5,0,g);add(box(w*.5,.5,1.5),new T.MeshStandardMaterial({color:'#0a0e1a',roughness:.4,metalness:.6}),0,.25,0,g);g.rotation.y=ry;
  const sh=new T.Shape(),a=w/2,c=h/2;sh.moveTo(-a+r,-c);sh.lineTo(a-r,-c);sh.quadraticCurveTo(a,-c,a,-c+r);sh.lineTo(a,c-r);sh.quadraticCurveTo(a,c,a-r,c);sh.lineTo(-a+r,c);sh.quadraticCurveTo(-a,c,-a,c-r);sh.lineTo(-a,-c+r);sh.quadraticCurveTo(-a,-c,-a+r,-c);const G=new T.ShapeGeometry(sh),P=G.attributes.position,U=G.attributes.uv;for(let i=0;i<P.count;i++)U.setXY(i,P.getX(i)/w+.5,P.getY(i)/h+.5);
- const pl=list.map((u,i)=>{const m=new T.MeshBasicMaterial({color:'#000',transparent:i>0,opacity:i?0:1,fog:false}),o=new T.Mesh(G,m);o.position.set(0,.7+h/2,.31+i*.012);o.renderOrder=i;g.add(o);load.load(u,t=>{t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;m.map=t;m.color.setScalar(1.12);m.needsUpdate=true;kick()});return m});
- const l=new T.PointLight(col,0,30,1.5);l.position.set(0,h*.45,4.2);g.add(l);screens.push({g,pl,l,at,h,w})}
+ const pl=list.map((u,i)=>{const m=new T.MeshBasicMaterial({color:'#000',transparent:i>0,opacity:i?0:1,fog:false}),o=new T.Mesh(G,m);o.position.set(0,.7+h/2,.31+i*.012);o.renderOrder=i;g.add(o);load.load(u,t=>{t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;const ia=t.image.width/t.image.height,pa=w/h;/* like object-fit:cover, kept to the top */if(ia>pa){t.repeat.x=pa/ia;t.offset.x=(1-pa/ia)/2}else{t.repeat.y=ia/pa;t.offset.y=1-ia/pa}m.map=t;m.color.setScalar(1.12);m.needsUpdate=true;kick()});return m});
+ const l=new T.PointLight(col,0,30,1.5);l.position.set(0,h*.45,4.2);g.add(l);screens.push({g,pl,l,at,h,w,src:list})}
 // the block
 const slabM=new T.MeshStandardMaterial({roughness:.7}),roadM=new T.MeshStandardMaterial({roughness:1,roughnessMap:wet,bumpMap:grit,bumpScale:.5,metalness:.15,envMapIntensity:1.5}),lotM=[0,1,2,3].map(()=>new T.MeshStandardMaterial({roughness:.8,bumpMap:grit,bumpScale:.8,envMapIntensity:.5}));
 add(rr(50,50,2.6,5),slabM,0,-3,0);add(rr(49,49,.1,4.6),roadM,0,-.35,0);
@@ -98,7 +98,7 @@ tone=['#2c1634','#b48aa2'];
  for(const[x,z]of[]){add(cyl(1.1,1.1,.16),'#fff',x+1.4,2,z-.6);add(cyl(.12,.3,1.5,8),'#a45a34',x+1.4,1.3,z-.6)}
  tree(21.3,-20.6,1.15);tree(6.6,-20.4,1)}
 const cc=[bill('chef',2.5,13.1,-5.5,'#ecd9d8'),bill('cap',2.1,15.3,-5.2,'#ecd9d8',1),bill('mochi',2.1,6.3,-12.8,'#ecd9d8')];
-screen(SHOT.cafe,8.7,4.89,9.7,-9.7,-1.12,'#ffd9a8',2);
+screen(SHOT.cafe,9.2,4.38,9.7,-9.7,-1.12,'#ffd9a8',2);
 // Loaf Logic corner: a box the cats pack themselves into
 const pieces=[];
 {tone=null;const g=group(16,.6,11.5);g.scale.setScalar(.5);g.rotation.y=Math.PI*1.25+.2;const b=group(0,6.8,0,g);b.rotation.x=-.2;
@@ -176,24 +176,39 @@ let Q=1,W,H,tops,mob,pull,side,cur=0,want=0,px=0,py=0;
 function size(){W=innerWidth;H=canvas.clientHeight;mob=W<760||W<=H;pull=mob?Math.min(1.45,Math.max(1.05,.67*H/W)):1;side=.17;gl.setPixelRatio(Math.min(devicePixelRatio,mob?1.6:1.6)*Q);gl.setSize(W,H,false);{const v2=gl.getDrawingBufferSize(new T.Vector2());post.size(v2.x,v2.y)}tops=secs.map(s=>s.offsetTop);cam.aspect=W/H;cam.fov=mob?56:40;cam.updateProjectionMatrix()}
 const ss=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)};
 function where(){const y=scrollY;let i=0;while(i<4&&y>=tops[i+1])i++;const len=tops[i+1]-tops[i],q=(y-tops[i])/len;return i+ss((q-(i?.42:.25))/(i?.58:.75))}
-let dive=null;const c3=new T.Vector3(),goal=new T.Vector3(),look=new T.Vector3(),home=()=>{if(dive&&!dive.back)dive={...dive,back:1,t:performance.now()};$('#veil').style.opacity=0};
-const leave=u=>{location.href=u};
+let dive=null;const c3=new T.Vector3(),goal=new T.Vector3(),look=new T.Vector3();
+// Opening a game page. The flight ends with its screenshot filling the window, in the place game.css/.dev starts from
+// (same picture, same crop, same 1.14 overscan), so the page change itself doesn't show. The page is fetched on arrival at the corner.
+const OPEN=[['#yarntoss','yarntoss'],['#catcafe','catcafe'],['#loaf','loaf']],warm=[];
+const link=k=>$(OPEN[k][0]+' .go a');
+function preload(k){return warm[k]||(warm[k]=Promise.all([link(k).href,...[...document.querySelectorAll('link[data-game]')].map(l=>l.href),`/assets/night/img/bg-${OPEN[k][1]}${innerWidth<=860?'-m':''}.webp`].map(u=>fetch(u).then(r=>r.blob()).catch(()=>{}))))}
+const root=document.documentElement,fill=o=>{const w=root.clientWidth,h=innerHeight,W2=Math.max(w,h*o.w/o.h)*1.14;return{w:W2,h:W2*o.h/o.w,x:(w-W2)/2,y:(h-W2*o.h/o.w)/2}};
+// the matrix that lays a w by h box onto four points (top left, top right, bottom right, bottom left)
+function onto(w,h,[a,b,c,d]){const x1=b[0]-c[0],x2=d[0]-c[0],x3=a[0]-b[0]+c[0]-d[0],y1=b[1]-c[1],y2=d[1]-c[1],y3=a[1]-b[1]+c[1]-d[1],q=x1*y2-x2*y1,g=(x3*y2-x2*y3)/q,i=(x1*y3-x3*y1)/q;
+ return`matrix3d(${[(b[0]-a[0]+g*b[0])/w,(b[1]-a[1]+g*b[1])/w,0,g/w,(d[0]-a[0]+i*d[0])/h,(d[1]-a[1]+i*d[1])/h,0,i/h,0,0,1,0,a[0],a[1],0,1].map(n=>n.toFixed(9))})`}
+function start(k){const o=screens[k],n=o.src.length,shot=Math.floor(performance.now()/4500+.09)%n,img=new Image(),f=fill(o);img.src=o.src[shot];img.alt='';
+ img.style.cssText=`position:fixed;left:0;top:0;z-index:30;width:${f.w}px;height:${f.h}px;object-fit:cover;object-position:50% 0;transform-origin:0 0;border-radius:${.32/o.w*f.w}px;opacity:0;pointer-events:none`;document.body.append(img);
+ dive={o,img,f,shot,href:link(k).href,t:performance.now(),ready:Promise.race([Promise.all([preload(k),img.decode().catch(()=>{})]),new Promise(r=>setTimeout(r,3500))])}}
+function land(){dive.gone=1;gl.setAnimationLoop(null);const d=dive;d.ready.then(()=>{if(dive!==d)return;try{sessionStorage.setItem('fc-shot',d.shot)}catch(e){}location.href=d.href})}
 const v=new T.Vector3(),tg=new T.Vector3(),c1=new T.Color(),c1w=new T.Color('#fff6e6'),mix=(a,b,f)=>a+(b-a)*f;
 let last=0,slow=.016,seen=0;function draw(ms){const t=still?2:ms/1000,dt=Math.min(.25,Math.max(0,t-last));last=t;if(!still&&location.hash!='#hq'){slow+=(dt-slow)*.04;if(++seen>70&&slow>.03&&Q>.55){Q*=.78;seen=0;size()}}want=where();cur=still?want:cur+(want-cur)*(1-Math.exp(-7.5*dt));
  const i=Math.min(4,Math.floor(cur)),f=cur-i,a=K[i],b=K[i+1],n=mix(a.n,b.n,f);
  cam.position.fromArray(a.p).lerp(v.fromArray(b.p),f);if(i>0&&i<4)cam.position.y+=Math.sin(f*Math.PI)*5;
  tg.fromArray(a.t).lerp(v.fromArray(b.t),f);const o=Math.min(1,Math.max(0,1-cur,cur-4));cam.position.multiplyScalar(1+(pull-1)*o);mob?cam.setViewOffset(W,H,0,H*.17,W,H):cam.setViewOffset(W,H,-W*mix(.17,side,o),0,W,H);cam.position.x+=px*1.2;cam.position.y+=-py*.8;cam.lookAt(tg);
  // "Meet <game>": the camera flies into that game's screen, then its page opens
- if(dive){const o=dive.o,k=Math.min(1,(performance.now()-dive.t)/1050),e=dive.back?1-ss(k):k*k*(3-2*k)*(.35+.65*k),tan=Math.tan(cam.fov*Math.PI/360);o.g.updateMatrixWorld();v.set(0,.7+o.h/2,.33).applyMatrix4(o.g.matrixWorld);const n=c3.set(0,0,1).applyQuaternion(o.g.quaternion),d=Math.min(o.h/2/tan,o.w/2/(tan*cam.aspect))*.8;
-  goal.copy(v).addScaledVector(n,d);cam.position.lerp(goal,e);look.copy(tg).lerp(v,Math.min(1,e*1.5));const m=1-e;mob?cam.setViewOffset(W,H,0,H*.17*m,W,H):cam.setViewOffset(W,H,-W*.17*m,0,W,H);cam.lookAt(look);
-  const fade=Math.max(0,1-e*4);document.documentElement.style.setProperty('--ui',fade);$('#veil').style.opacity=dive.back?0:ss((k-.72)/.28);
-  if(k==1){if(dive.back)dive=null;else if(!dive.gone){dive.gone=1;try{sessionStorage.setItem('fc-shot',dive.shot)}catch(e){}leave(dive.href)}}}
+ if(dive&&!dive.gone){const o=dive.o,f=dive.f,k=Math.min(1,(performance.now()-dive.t)/1150),e=k*k*(3-2*k)*(.35+.65*k),tan=Math.tan(cam.fov*Math.PI/360);o.g.updateMatrixWorld();v.set(0,.7+o.h/2,.33).applyMatrix4(o.g.matrixWorld);
+  goal.copy(v).addScaledVector(c3.set(0,0,1).applyQuaternion(o.g.quaternion),o.h*H/(2*tan*f.h));cam.position.lerp(goal,e);look.copy(tg).lerp(v,Math.min(1,e*1.5));const m=1-e;mob?cam.setViewOffset(W,H,0,H*.17*m,W,H):cam.setViewOffset(W,H,-W*.17*m,0,W,H);cam.lookAt(look);
+  root.style.setProperty('--ui',Math.max(0,1-e*4));
+  // the real screenshot rides on the 3D screen and takes over from it before the end
+  cam.updateMatrixWorld();dive.img.style.transform=k==1?`translate(${f.x}px,${f.y}px)`:onto(f.w,f.h,[[-1,1],[1,1],[1,-1],[-1,-1]].map(([x,y])=>{v.set(x*o.w/2,.7+o.h/2+y*o.h/2,.33).applyMatrix4(o.g.matrixWorld).project(cam);return[(v.x+1)/2*W,(1-v.y)/2*H]}));
+  dive.img.style.opacity=ss((k-.35)/.35);if(k==1)land()}
  skyM.uniforms.a.value.lerpColors(a.top,b.top,f);skyM.uniforms.b.value.lerpColors(a.bot,b.bot,f);scene.fog.color.copy(skyM.uniforms.b.value);
  const high=ss((cam.position.y-20)/40);back.visible=glp.visible=high<.92;back.position.y=glp.position.y=-high*120;scene.fog.near=mix(34,mob?150:82*pull,high);scene.fog.far=mix(158,mob?230:150*pull,high);
  sun.color.lerpColors(a.sun,b.sun,f);sun.intensity=mix(a.si,b.si,f);hemi.intensity=mix(a.hi,b.hi,f);sun.position.fromArray(a.s).lerp(v.fromArray(b.s),f);
  backM.color.lerpColors(a.tw,b.tw,f);backM.emissive.copy(backM.color);backM.emissiveIntensity=.12;lm.opacity=n*.9;sm.opacity=Math.max(0,n*1.4-.4);
  c1.lerpColors(a.g,b.g,f);for(const[m,d,k]of glow)m.emissiveIntensity=mix(d,k,n);
  cornerM.forEach((m,k)=>{const near=Math.max(0,1-Math.abs(cur-k-1)*1.4);m.emissiveIntensity=1.5+near*1.2});
+ if(!still)screens.forEach((o,k)=>{if(!warm[k]&&Math.abs(cur-o.at)<.5&&Math.abs(want-o.at)<.5)preload(k)});
  for(const o of screens){const d=Math.abs(cur-o.at),near=ss(1.25-d*1.3),up=cur<.5||cur>4.5?1:near;o.g.position.y=.6-(1-up)*(o.h+2.5);o.l.intensity=(o.at==3?26:150)*up;const N=o.pl.length,q=still?0:(t/4.5)%N,j=Math.floor(q),f=ss((q-j-.82)/.18);o.pl.forEach((m,i)=>{if(i)m.opacity=i==j?1:i==(j+1)%N?f:0;m.visible=true});if(N>1&&j==N-1)o.pl[j].opacity=1-f}
  for(const o of bills){o.visible=!!o.material.map&&(cam.position.y>26||Math.abs(cur-o.userData.at)<.6);o.rotation.y=Math.atan2(cam.position.x-o.position.x,cam.position.z-o.position.z)}
  ycats.forEach((o,k)=>o.position.y=o.userData.y+Math.abs(Math.sin(t*2.4+k*1.3))**4*.7);cc.forEach((o,k)=>o.position.y=o.userData.y+Math.max(0,Math.sin(t*1.8-k*1.1))**6*.5);ball0.position.y=ball0.userData.y+Math.abs(Math.sin(t*1.9))*1.9;ball0.rotation.z=t*1.5;
@@ -211,8 +226,8 @@ let last=0,slow=.016,seen=0;function draw(ms){const t=still?2:ms/1000,dt=Math.mi
  const at=Math.round(cur);nav.forEach((o,k)=>o.classList.toggle('on',[1,2,4,3][k]==at));$('#map').style.visibility=cur>.6&&cur<4.6?'visible':'hidden';const hd=$('#hd').classList,ft=$('#contact').offsetTop-60;hd.toggle('flat',scrollY>tops[5]+H*.6&&scrollY<=ft);hd.toggle('dark',scrollY>ft);
  if(scrollY<$('#contact').offsetTop)post.draw(t)}
 let queued=0;function kick(){if(still&&!queued){queued=1;requestAnimationFrame(t=>{queued=0;draw(t)})}}
-if(!still)for(const[id,k]of[['#yarntoss',0],['#catcafe',1],['#loaf',2]])$(id+' .go a').addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button)return;e.preventDefault();if(!dive)dive={o:screens[k],shot:Math.round(performance.now()/4500-.1)%screens[k].pl.length,t:performance.now(),href:e.currentTarget.getAttribute('href')}});
-addEventListener('pageshow',e=>{if(e.persisted){dive=null;$('#veil').style.opacity=0;document.documentElement.style.setProperty('--ui',1)}});
+if(!still)OPEN.forEach((_,k)=>link(k).addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button)return;e.preventDefault();if(!dive)start(k)}));
+addEventListener('pageshow',e=>{if(e.persisted&&dive){dive.img.remove();dive=null;root.style.setProperty('--ui',1);gl.setAnimationLoop(draw)}});
 size();cur=where();paint('fresh');addEventListener('resize',()=>{size();kick()});addEventListener('scroll',kick,{passive:true});
 if(!still){addEventListener('pointermove',e=>{px+=((e.clientX/W-.5)-px)*.2;py+=((e.clientY/H-.5)-py)*.2});gl.setAnimationLoop(draw)}else kick();
 }

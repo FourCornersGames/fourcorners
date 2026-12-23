@@ -1,4 +1,5 @@
 /* Home page, night design (2026-12-23). The 3D scene is home.js; game pages use game.css. */
+@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 @font-face{font-family:Host;src:url(/assets/fonts/host-grotesk.woff2) format("woff2");font-weight:300 800}
 :root{color-scheme:dark;--bg:#0b1124;--ink:#f3f5fb;--soft:#c3cae0;--line:#ffffff2e}
 *{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;background:var(--bg)}
@@ -26,7 +27,6 @@ main{position:relative;z-index:2;pointer-events:none}main a{pointer-events:auto}
 .go{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
 .go a{min-height:46px;display:inline-flex;align-items:center;padding:0 18px;border-radius:6px;font-weight:600;font-size:16px;text-decoration:none;border:1px solid #ffffff8c;transition:background .2s,color .2s}
 .go a:first-child{background:#fff;color:#0b1124;border-color:#fff}.go a:hover{background:#fff;color:#0b1124}.go a:first-child:hover{background:#dfe4f5}
-#veil{position:fixed;inset:0;z-index:20;background:#070b18;opacity:0;pointer-events:none}
 .sign .go{display:grid;grid-template-columns:auto auto;justify-content:start}.sign .go a{justify-content:center}.sign .go a:first-child{grid-column:1/-1;justify-self:start}
 #map{position:fixed;z-index:6;right:max(5vw,16px);bottom:36px;width:52px;height:52px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #map a{border:0 solid;opacity:.35;transition:opacity .4s}#map a.on{opacity:1}
@@ -59,3 +59,5 @@ footer .go{color:#fff}footer small{grid-column:1/-1;font-size:14px;color:var(--s
 .no3d #top>div{background-image:url(img/still-top.webp)}.no3d #yarntoss>div{background-image:url(img/still-yarntoss.webp)}.no3d #catcafe>div{background-image:url(img/still-catcafe.webp)}.no3d #loaf>div{background-image:url(img/still-loaf.webp)}.no3d #toppleblobs>div{background-image:url(img/still-topple.webp)}
 .no3d #about{padding-top:16vh}.no3d header{position:absolute}
 @media(max-width:760px){.no3d .stop>div{background-position:66% 0;background-size:auto 62%;background-repeat:no-repeat;background-color:#0b1124}}
+/* coming back to a corner: that corner's still shows until the 3D is ready */
+html:has(#yarntoss:target) #gl{background-image:url(img/still-yarntoss.webp)}html:has(#catcafe:target) #gl{background-image:url(img/still-catcafe.webp)}html:has(#loaf:target) #gl{background-image:url(img/still-loaf.webp)}html:has(#toppleblobs:target) #gl{background-image:url(img/still-topple.webp)}

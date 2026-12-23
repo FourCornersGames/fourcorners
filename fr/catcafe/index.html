@@ -19,8 +19,10 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#170a1f">
 <link rel="preload" href="/assets/fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/night/game.css?v=2026-12-23">
-<script src="/assets/night/game.js?v=2026-12-23" defer></script>
+<script>try{var s=sessionStorage.getItem('fc-shot');sessionStorage.removeItem('fc-shot');if(s!==null&&!matchMedia('(prefers-reduced-motion:reduce)').matches){document.documentElement.className='arrive';document.documentElement.dataset.shot=s}}catch(e){}</script>
+<link rel="expect" href="#screen" blocking="render">
+<link rel="stylesheet" href="/assets/night/game.css?v=2026-12-23b">
+<script src="/assets/night/game.js?v=2026-12-23b" defer></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -90,6 +92,11 @@
 		<img src="/assets/night/img/fr/cafe-day.webp" alt="Engage des aides">
 		<img src="/assets/night/img/fr/cafe-decorate.webp" alt="Fais-en ton coin">
 	</div></div>
+	<div id="screen"></div>
+	<script>/* flown in from the home page: start with the screen filling the window (see home.js, fill) */
+	(function(r){if(!r.classList.contains('arrive'))return;var d=document.querySelector('.dev'),w=d.offsetWidth,h=d.offsetHeight,W=r.clientWidth,H=innerHeight,i=d.children[r.dataset.shot]||d.children[0];
+	for(var k=0;k<d.children.length;k++)d.children[k].classList.toggle('on',d.children[k]===i);i.decoding='sync';
+	d.style.transform='none';var b=d.getBoundingClientRect(),s=Math.max(W,H*w/h)*1.14/w;d.style.transform='translate('+(W/2-b.left-w/2)+'px,'+(H/2-b.top-h/2)+'px) scale('+s+')';r.classList.add('placed')})(document.documentElement)</script>
 </div>
 <div class="below">
 <section class="s" id="regulars"><h2>Les habitués</h2><p>Certains chats reviennent tous les jours. Chacun a son préféré.</p>
