@@ -43,17 +43,30 @@ if(!still){root.classList.add('pin');let y0=scrollY,from=y0,dir=1,idle=0,down=0;
   if(y>=rests[5])seat=5;else{const at=rests.findIndex(r=>Math.abs(r-y)<=12);if(at>=0){if(at==0||Math.abs(at-seat)>1||Math.abs(y-rests[at])<2)seat=at}else{const i=rests.findIndex(r=>r>y);seat=dir>0?i:Math.max(0,i-1)}}
   wait()},{passive:true});
  addEventListener('touchstart',()=>{down=1},{passive:true});for(const n of['touchend','touchcancel'])addEventListener(n,e=>{down=e.touches.length;wait()},{passive:true})}
+// the arrow under the opening words has done its job at the first scroll
+{const cue=$('#cue'),f=()=>{if(scrollY>3){cue.classList.add('seen');removeEventListener('scroll',f)}};addEventListener('scroll',f,{passive:true});f()}
 // the words, the corner map and the header follow the scroll in both versions
 function ui(){
  signs.forEach((o,k)=>{const d=cur-(k+1),q=Math.max(0,1-Math.max(0,Math.abs(d)-.12)*3.2);o.style.opacity=q;o.parentNode.style.setProperty('--v',q);o.style.transform=`translateY(${d<0?(1-q)*90:-(1-q)*90}px)`;o.style.visibility=q<.02?'hidden':'visible'});
  hero.parentNode.style.setProperty('--v',Math.max(0,1-cur*4));hero.style.opacity=Math.max(0,1-cur*5);hero.style.transform=`translateY(${-cur*160}px)`;hero.style.visibility=cur>.2?'hidden':'visible';
  const at=Math.round(cur);nav.forEach((o,k)=>o.classList.toggle('on',[1,2,4,3][k]==at));$('#map').style.visibility=cur>.6&&cur<4.6?'visible':'hidden';const hd=$('#hd').classList,ft=$('#contact').offsetTop-60;hd.toggle('flat',scrollY>tops[5]+H*.35&&scrollY<=ft);hd.toggle('dark',scrollY>ft);
 }
+// In the opening view the corners themselves are links: a click scrolls to that game, and its light brightens under the mouse.
+// pick(x,y) says which corner is there (1 to 4, 0 for none); the 3D and the pictures each have their own way to tell.
+let pick=()=>0,over=0;{const o=document.createElement('div');o.id='hit';o.setAttribute('aria-hidden','true');canvas.after(o);
+ const text=[...hero.children].filter(e=>e.id!='cue'),at=e=>{if(cur>.12||dive)return 0;const x=e.clientX,y=e.clientY;
+  for(const n of text){const g=document.createRange();g.selectNodeContents(n);for(const b of g.getClientRects())if(x>b.left-6&&x<b.right+6&&y>b.top&&y<b.bottom)return 0}return pick(x,y)};
+ const hover=n=>{over=n;o.style.cursor=n?'pointer':''};
+ o.addEventListener('click',e=>{const n=at(e);if(n){hover(0);scrollTo({top:rests[n],behavior:still?'instant':'smooth'})}});
+ o.addEventListener('pointermove',e=>{if(e.pointerType=='mouse')hover(at(e))});o.addEventListener('pointerleave',()=>hover(0));addEventListener('scroll',()=>{if(over)hover(0)},{passive:true})}
 // Without 3D: the same trip between pictures of the scene (img/still-*, -m for tall windows), fading and slowly zooming.
 let flatOn=0;function flat(){if(flatOn)return;flatOn=1;if(gl)gl.setAnimationLoop(null);if(dive){location.href=dive.href;return}
  root.classList.add('no3d');const box=document.createElement('div');box.id='flat';box.setAttribute('aria-hidden','true');
  box.innerHTML=['top','yarntoss','catcafe','loaf','topple'].map(n=>`<picture><source media="(max-aspect-ratio:1/1)" srcset="/assets/night/img/still-${n}-m.webp"><img src="/assets/night/img/still-${n}.webp" alt="" decoding="async"></picture>`).join('');canvas.after(box);
  const L=[...box.children].map(p=>p.firstElementChild.nextElementSibling);let last=0,run=0;
+ // where the block is in still-top (wide, tall), in hundredths of the picture: top edge y, left, right; bottom edge y, left, right; the streets' middle x, y
+ pick=(x,y)=>{const m=L[0],tall=m.naturalWidth<m.naturalHeight,[t,tl,tr,b,bl,br,sx,sy]=tall?[16.5,12,89,51.5,1,99,50,32.3]:[17.5,46.5,88,88.5,38.5,95.5,67,48.5],w=m.clientWidth,h=m.clientHeight,z=Math.max(w/m.naturalWidth,h/m.naturalHeight);if(!z||z==1/0)return 0;
+  const X=(x-(w-m.naturalWidth*z)*(tall?.5:.6))/(m.naturalWidth*z)*100,Y=(y-(h-m.naturalHeight*z)*(tall?0:.5))/(m.naturalHeight*z)*100,k=(Y-t)/(b-t);if(k<0||k>1||X<tl+(bl-tl)*k||X>tr+(br-tr)*k)return 0;return Y<sy?X<sx?1:2:X<sx?4:3};
  const step=ms=>{const dt=Math.min(.05,(ms-last)/1000);last=ms;go(dt);
   const i=Math.min(4,Math.floor(cur)),f=cur-i,n=ss((f-.2)/.6),up=(i+1)%5;
   L.forEach((m,k)=>{const on=k==i&&n<1||k==up&&n>0;m.style.visibility=on?'visible':'hidden';m.style.zIndex=k==up?1:0;if(on){m.style.opacity=k==up?n:1;m.style.transform=still?'':`scale(${k==up?1.12-.12*f:1+.35*f})`}});
@@ -251,7 +264,7 @@ function draw(ms){if(flatOn)return;const t=still?2:ms/1000,gap=t-last,dt=Math.mi
  sun.color.lerpColors(a.sun,b.sun,f);sun.intensity=mix(a.si,b.si,f);hemi.intensity=mix(a.hi,b.hi,f);sun.position.fromArray(a.s).lerp(v.fromArray(b.s),f);
  backM.color.lerpColors(a.tw,b.tw,f);backM.emissive.copy(backM.color);backM.emissiveIntensity=.12;lm.opacity=n*.9;sm.opacity=Math.max(0,n*1.4-.4);
  c1.lerpColors(a.g,b.g,f);for(const[m,d,k]of glow)m.emissiveIntensity=mix(d,k,n);
- cornerM.forEach((m,k)=>{const near=Math.max(0,1-Math.abs(cur-k-1)*1.4);m.emissiveIntensity=1.5+near*1.2});
+ cornerM.forEach((m,k)=>{const near=Math.max(0,1-Math.abs(cur-k-1)*1.4);glowing[k]+=((over==k+1)-glowing[k])*.18;m.emissiveIntensity=1.5+near*1.2+glowing[k]*2.6});
  if(!still)screens.forEach((o,k)=>{if(!warm[k]&&Math.abs(cur-o.at)<.5&&Math.abs(want-o.at)<.5)preload(k)});
  for(const o of screens){const d=Math.abs(cur-o.at),near=ss(1.25-d*1.3),up=cur<.5||cur>4.5?1:near;o.g.position.y=.6-(1-up)*(o.h+2.5);o.l.intensity=(o.at==3?26:150)*up;const N=o.pl.length,q=still?0:(t/4.5)%N,j=Math.floor(q),f=ss((q-j-.82)/.18);o.pl.forEach((m,i)=>{if(i)m.opacity=i==j?1:i==(j+1)%N?f:0;m.visible=true});if(N>1&&j==N-1)o.pl[j].opacity=1-f}
  for(const o of bills){o.visible=!!o.material.map&&(cam.position.y>26||Math.abs(cur-o.userData.at)<.6);o.rotation.y=Math.atan2(cam.position.x-o.position.x,cam.position.z-o.position.z)}
@@ -268,6 +281,9 @@ function draw(ms){if(flatOn)return;const t=still?2:ms/1000,gap=t-last,dt=Math.mi
  const jam=1-ss((cur-.15)/.5);for(const[g,k]of cars){g.visible=jam>0;if(!jam)continue;const s=(t*6.5/LOOP+PHASE[k])%1*LOOP-LOOP/2;if(Math.abs(s)>=23){g.visible=false;continue}const l=k%2?1.4:-1.4;if(k<2){g.position.set(k%2?s:-s,.7+Math.sin(t*3+k)*.08,l);g.rotation.y=k%2?0:Math.PI}else{g.position.set(-l,.7,k%2?s:-s);g.rotation.y=k%2?-Math.PI/2:Math.PI/2}const e=jam*Math.min(1,(23-Math.abs(s))/3);g.scale.setScalar(Math.max(.001,e))}
  ui();
  if(scrollY<$('#contact').offsetTop)post.draw(t)}
+// each corner as a box, tall enough for what stands on it
+const glowing=[0,0,0,0],ray=new T.Raycaster(),blocks=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,z])=>new T.Box3(new T.Vector3(x<0?-25:3,0,z<0?-25:3),new T.Vector3(x<0?-3:25,4,z<0?-3:25)));
+pick=(x,y)=>{ray.setFromCamera(new T.Vector2(x/W*2-1,1-y/H*2),cam);let n=0,d=1e9;blocks.forEach((b,k)=>{const h=ray.ray.intersectBox(b,v);if(h){const q=h.distanceTo(cam.position);if(q<d){d=q;n=k+1}}});return n};
 let queued=0;function kick(){if(still&&!queued){queued=1;requestAnimationFrame(t=>{queued=0;draw(t)})}}
 if(!still)OPEN.forEach((_,k)=>link(k).addEventListener('click',e=>{if(flatOn||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button)return;e.preventDefault();if(!dive)start(k)}));
 addEventListener('pageshow',e=>{if(e.persisted&&dive&&!flatOn){dive.img.remove();dive=null;root.style.setProperty('--ui',1);gl.setAnimationLoop(draw)}});

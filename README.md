@@ -59,6 +59,8 @@ design in `/assets/night/`. They don't load `style.css` or `site.js`; every othe
   position catches up behind the pinned words (`seat`, `go` and `rests` in `home.js`). Don't replace this with
   CSS scroll-snap: mouse wheels spring back and swipes get stuck at the last corner.
   Four cars, one per lane and timed never to meet, drive in the opening view only.
+  The opening view has a "See our games" cue that goes away at the first scroll (`#cue`), and its corners are links:
+  `pick` in `home.js` tells which corner is under the pointer. If still-top changes, update the numbers there.
 - `/assets/badges/`: the official App Store and Google Play badges. Use them unmodified, App Store first, both
   the same height (40px or more), with a quarter of that height clear around them. No hover effects.
 - `game.css`, `game.js`: the game pages. The first pictures in `.dev` are in the same order as `SHOT` in

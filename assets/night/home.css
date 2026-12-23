@@ -5,6 +5,7 @@
 body{margin:0;color:var(--ink);font:400 17px/1.55 Host,system-ui,sans-serif}/* not on body: there it becomes the whole page's scrolling, which Safari on iPhone can get wrong */main,footer{overflow-x:clip}
 h1,h2,h3,p{margin:0;font-weight:inherit}h1,h2,h3{text-wrap:balance}a{color:inherit}
 a:focus-visible{outline:2px solid #fff;outline-offset:4px}
+#hit{position:fixed;inset:0;z-index:1;-webkit-tap-highlight-color:transparent}
 #gl{pointer-events:none;position:fixed;inset:0;width:100%;height:100vh;height:100lvh;display:block}
 header,main,#map{opacity:var(--ui,1)}
 header{position:fixed;z-index:5;inset:0 0 auto;display:flex;align-items:center;gap:30px;padding:16px max(5vw,16px);font-size:16px;font-weight:500}
@@ -32,6 +33,11 @@ main{position:relative;z-index:2;pointer-events:none}main a{pointer-events:auto}
 .stores{--b:44px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:14px;line-height:0}.stores a{display:block;height:var(--b);border-radius:7px}.stores a:focus-visible{outline:2px solid #fff;outline-offset:4px}.stores img{display:block;height:var(--b);width:auto}
 .stores .gp{width:calc(var(--b)*3.357);overflow:hidden}.stores .gp img{height:calc(var(--b)*1.488);margin:calc(var(--b)*-.244)}.stores .gp:lang(fr){width:calc(var(--b)*3.365)}.stores .gp:lang(fr) img{height:calc(var(--b)*1.302);margin:calc(var(--b)*-.151) 0}
 @media(max-width:1000px),(max-height:479px){.stores{--b:40px;gap:10px}}
+/* there's more below: the logo's blue corner, turned into an arrow. home.js hides it (.seen) at the first scroll */
+#cue{display:inline-flex;align-items:center;gap:14px;min-height:44px;margin-top:20px;font-weight:600;font-size:clamp(18px,1.55vw,24px);text-decoration:none;transition:opacity .35s,visibility .35s;animation:cue-in .7s 1s both}#cue:hover{text-decoration:underline;text-underline-offset:5px}
+#cue i{width:.78em;height:.78em;margin-top:-.35em;border:solid #7f95ff;border-width:0 3px 3px 0;border-bottom-right-radius:4px;transform:rotate(45deg);animation:bob 1.9s ease-in-out infinite}#cue.seen{opacity:0;visibility:hidden;animation:none}#cue.seen i{animation:none}
+@keyframes bob{50%{transform:translateY(7px) rotate(45deg)}}@keyframes cue-in{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){#cue,#cue i{animation:none}}
 #map{position:fixed;z-index:6;right:max(5vw,16px);bottom:36px;width:52px;height:52px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #map a{border:0 solid;opacity:.35;transition:opacity .4s}#map a.on{opacity:1}
 #map a:nth-child(1){border-width:2px 0 0 2px}#map a:nth-child(2){border-width:2px 2px 0 0}#map a:nth-child(3){border-width:0 0 2px 2px}#map a:nth-child(4){border-width:0 2px 2px 0}
@@ -51,7 +57,7 @@ footer .go{color:#fff}footer small{grid-column:1/-1;font-size:14px;color:var(--s
 @media(max-width:760px) and (max-aspect-ratio:1/1){
  .stop>div{align-items:flex-end;padding:80px 16px 26px}
  .stop>div::before{inset:34% 0 0;background:linear-gradient(#070b1800,#070b18e6 48%)}
- #top .in,.sign{width:100%}#top p{max-width:none;margin-top:16px}.icon{width:46px;height:46px;border-radius:11px;margin-bottom:12px}.sign .p{font-size:17px}.sign .st{margin-top:10px}.go{margin-top:16px}.go a{padding:0 14px}
+ #top .in,.sign{width:100%}#top p{max-width:none;margin-top:16px}#cue{display:flex;justify-content:center;margin-top:8px}.icon{width:46px;height:46px;border-radius:11px;margin-bottom:12px}.sign .p{font-size:17px}.sign .st{margin-top:10px}.go{margin-top:16px}.go a{padding:0 14px}
  #map{width:38px;height:38px;bottom:auto;top:78px;gap:6px}
 }
 /* short phones: keep the words below the screens */
@@ -59,9 +65,9 @@ footer .go{color:#fff}footer small{grid-column:1/-1;font-size:14px;color:var(--s
 /* small windows that are wider than tall */
 @media(max-width:760px) and (min-aspect-ratio:1/1){.sign{width:42vw}.sign .p{font-size:16px}#top p{max-width:40vw}}
 /* phones held sideways */
-@media(max-height:479px) and (min-aspect-ratio:1/1){.stop>div{padding:58px max(5vw,16px) 14px}.icon{display:none}.sign{width:43vw}#top h1{font-size:44px}#top p{margin-top:14px;max-width:38vw;font-size:15px;line-height:1.45}.sign h2{font-size:32px}.sign .st{margin-top:8px;font-size:14px}.sign .p{font-size:14px;line-height:1.4;margin-top:4px}.go{margin-top:12px;gap:8px}.go a{min-height:44px;padding:0 14px;font-size:14px}header{padding-top:6px;padding-bottom:6px}#map{width:36px;height:36px;bottom:16px;gap:6px}}
+@media(max-height:479px) and (min-aspect-ratio:1/1){.stop>div{padding:58px max(5vw,16px) 14px}.icon{display:none}.sign{width:43vw}#top h1{font-size:36px}#top p{margin-top:14px;max-width:38vw;font-size:15px;line-height:1.45}#cue{min-height:32px;margin-top:8px;font-size:15px}.sign h2{font-size:32px}.sign .st{margin-top:8px;font-size:14px}.sign .p{font-size:14px;line-height:1.4;margin-top:4px}.go{margin-top:12px;gap:8px}.go a{min-height:44px;padding:0 14px;font-size:14px}header{padding-top:6px;padding-bottom:6px}#map{width:36px;height:36px;bottom:16px;gap:6px}}
 /* the smallest phones, sideways: keep both badges on one line */
-@media(max-width:640px) and (max-height:350px) and (min-aspect-ratio:1/1){.stop>div{padding-top:52px;padding-bottom:10px}.sign{width:50vw}.sign h2{font-size:26px}.sign .st{margin-top:4px}.sign .p{line-height:1.35}.sign .go,.sign .stores{margin-top:8px}}
+@media(max-width:640px) and (max-height:350px) and (min-aspect-ratio:1/1){.stop>div{padding-top:52px;padding-bottom:10px}.sign{width:50vw}.sign h2{font-size:26px}.sign .st{margin-top:4px}.sign .p{line-height:1.35}.sign .go,.sign .stores{margin-top:8px}#top p{max-width:44vw;margin-top:10px;font-size:14px;line-height:1.35}#cue{margin-top:4px}}
 #top h1:lang(fr){max-width:3.6em}
 .skip{position:fixed;z-index:9;left:16px;top:-80px;background:#fff;color:#0b1124;padding:10px 16px;border-radius:6px}.skip:focus{top:12px}
 #gl{background:#0b1124 url(img/still-top.webp) 60% 50%/cover}
