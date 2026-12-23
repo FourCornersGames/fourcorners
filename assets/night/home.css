@@ -60,6 +60,8 @@ footer .go{color:#fff}footer small{grid-column:1/-1;font-size:14px;color:var(--s
 @media(max-width:760px) and (min-aspect-ratio:1/1){.sign{width:42vw}.sign .p{font-size:16px}#top p{max-width:40vw}}
 /* phones held sideways */
 @media(max-height:479px) and (min-aspect-ratio:1/1){.stop>div{padding:58px max(5vw,16px) 14px}.icon{display:none}.sign{width:43vw}#top h1{font-size:44px}#top p{margin-top:14px;max-width:38vw;font-size:15px;line-height:1.45}.sign h2{font-size:32px}.sign .st{margin-top:8px;font-size:14px}.sign .p{font-size:14px;line-height:1.4;margin-top:4px}.go{margin-top:12px;gap:8px}.go a{min-height:44px;padding:0 14px;font-size:14px}header{padding-top:6px;padding-bottom:6px}#map{width:36px;height:36px;bottom:16px;gap:6px}}
+/* the smallest phones, sideways: keep both badges on one line */
+@media(max-width:640px) and (max-height:350px) and (min-aspect-ratio:1/1){.stop>div{padding-top:52px;padding-bottom:10px}.sign{width:50vw}.sign h2{font-size:26px}.sign .st{margin-top:4px}.sign .p{line-height:1.35}.sign .go,.sign .stores{margin-top:8px}}
 #top h1:lang(fr){max-width:3.6em}
 .skip{position:fixed;z-index:9;left:16px;top:-80px;background:#fff;color:#0b1124;padding:10px 16px;border-radius:6px}.skip:focus{top:12px}
 #gl{background:#0b1124 url(img/still-top.webp) 60% 50%/cover}
