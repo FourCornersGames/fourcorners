@@ -639,6 +639,9 @@ footer.site a { color: var(--muted); text-decoration: none; overflow-wrap: anywh
 footer.site a:hover { color: var(--fg); text-decoration: underline; }
 footer.site .brand { margin-bottom: 10px; }
 footer.site p { margin: 0; max-width: 32ch; }
+footer.site .soc { display: flex; gap: 4px; margin: 10px 0 0 -11px; }
+footer.site .soc a { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 8px; }
+footer.site .soc svg { width: 22px; height: 22px; }
 footer.site .base .tm { display: block; margin-top: 4px; font-size: 0.8rem; opacity: 0.8; }
 footer.site .base { max-width: var(--max); margin: 0 auto; padding: 18px 24px 40px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
 

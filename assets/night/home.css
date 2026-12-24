@@ -44,13 +44,13 @@ main{position:relative;z-index:2;pointer-events:none}main a{pointer-events:auto}
 #about{padding:60vh max(5vw,16px) 13vh}#about .in{padding:0}
 #about::before{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(100% - 20vh);background:linear-gradient(#0b112400,var(--bg) 62%)}#about{position:relative}
 #about h2{font-size:clamp(36px,4.5vw,72px);font-weight:600;line-height:1;letter-spacing:-.035em}
-.vals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;margin-top:52px}.vals div{border-top:1px solid #ffffff66;padding-top:18px}
+.vals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;margin-top:36px}.vals div{border-top:1px solid #ffffff66;padding-top:18px}
 .vals h3{font-size:21px;font-weight:600;margin-bottom:6px}.vals p{max-width:24em;color:var(--soft)}
 footer{position:relative;z-index:7;background:#070b18;padding:11vh max(5vw,16px) 36px}
 footer>div{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:40px}
 footer h2{font-size:clamp(40px,5.6vw,92px);font-weight:600;line-height:1;letter-spacing:-.04em}footer p{margin-top:16px;max-width:28em;color:var(--soft)}
 footer h3{font-size:16px;font-weight:600;margin:10px 0 8px}footer ul{list-style:none;margin:0;padding:0}footer li a{display:inline-block;padding:6px 0;text-decoration:none;color:var(--soft)}footer li a:hover{color:#fff;text-decoration:underline}
-footer .go{color:#fff}footer .soc{display:flex;gap:8px;margin:18px 0 0 -10px}.soc a{width:44px;height:44px;display:grid;place-items:center;border-radius:8px;color:var(--soft);transition:color .2s}.soc a:hover{color:#fff}.soc svg{width:24px;height:24px}footer small{grid-column:1/-1;font-size:14px;color:var(--soft);border-top:1px solid var(--line);padding-top:20px;margin-top:3vh}
+footer .go{color:#fff}.soc{display:flex;gap:8px;margin:16px 0 0 -10px}.who{margin-top:18px;max-width:30em;font-size:19px;color:var(--soft)}.soc a{width:44px;height:44px;display:grid;place-items:center;border-radius:8px;color:var(--soft);transition:color .2s}.soc a:hover{color:#fff}.soc svg{width:24px;height:24px}footer small{grid-column:1/-1;font-size:14px;color:var(--soft);border-top:1px solid var(--line);padding-top:20px;margin-top:3vh}
 /* tall windows: game text moves under the screens so it never covers them */
 @media(max-aspect-ratio:1/1) and (min-width:761px){.stop:not(#top)>div{align-items:flex-end;padding-bottom:7vh}.stop:not(#top)>div::before{inset:45% 0 0;background:linear-gradient(#070b1800,#070b18e6 55%)}.sign{width:min(560px,70vw)}}
 @media(max-width:760px){header{gap:18px}header .opt{display:none}.vals{grid-template-columns:minmax(0,1fr);gap:26px}footer>div{grid-template-columns:1fr 1fr}footer .hi{grid-column:1/-1}}
