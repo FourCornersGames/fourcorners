@@ -330,11 +330,13 @@ dev's own login (REST, no SDK). The `/dev/` gateway opens it (its Card Game card
   **Give access** creates `editors/{uid}` (`enabled: true`, the name, the server time) and deletes the request in
   one commit. **Dismiss** deletes the request.
 - **Editors** (`editors/{uid}`): **Disable** / **Enable**, **Remove** and an inline rename (1 to 40 characters).
-- **Dev accounts** (`devs/{uid}`): the game's dev accounts. The game server gives a dev account every pack,
-  unlimited coins and the dev tools, in tester and public builds, and shows a DEV badge to other players.
-  **Mark as dev** takes the player's 8-character friend code (or a uid) and an optional note, and writes
-  `devs/{uid}` (`enabled: true`, the note, the server time). **Turn off** / **Turn on** and **Remove**.
-  The note is for us (who, which device): never a real name or an email.
+- **Account tags**: **Mark as tester** or **Mark as dev** takes the player's 8-character friend code (or a uid)
+  and an optional note. An account has one tag at a time. The game server reads the tag on every request.
+  - **Dev** (`devs/{uid}`): every card, unlimited coins, the ready-made decks, the test rules and the dev tools.
+    Other players see a DEV badge.
+  - **Tester** (`testers/{uid}`): the ready-made decks, and nothing else.
+  - Both hold `enabled`, the note and the server time. **Turn off** / **Turn on** and **Remove**.
+    The note is for us (which device): never a real name or an email.
 - **Drafts inbox** (read-only): counts per kind and the newest 50 drafts. Import them into the game with
   `node tools/pull_drafts.mjs` in the CardGame repo. Draft art is listed without its `b64` field (a field mask);
   **Estimate size** reads the images one at a time to add up their size.

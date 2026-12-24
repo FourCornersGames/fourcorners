@@ -2,8 +2,9 @@
  *
  * Who asked for access to the web Card Editor (access_requests), who has it (editors), and what
  * they saved (drafts, draft_art; read-only). One click gives or removes access.
- * Dev accounts of the game (devs/{uid}): the game server gives them every pack, unlimited coins
- * and the dev tools. Add one with the player's friend code.
+ * Account tags of the game, given with the player's friend code. One tag at a time:
+ *   Dev (devs/{uid}): every card, unlimited coins, the ready-made decks, the test rules and dev tools.
+ *   Tester (testers/{uid}): the ready-made decks, and nothing else.
  *
  * A dev is an account with an admins/{uid} document with enabled: true; the Firestore rules
  * (CardGame repo) decide everything. Sign-in happens on the gateway (/dev/). Talks to Firebase
@@ -203,7 +204,8 @@ async function patchEditor(uid, field, value, what) {
 	}] }, what);
 }
 
-// A dev account of the game: devs/{uid} = {enabled, note, added}. The game server reads it.
+// A tagged account of the game: devs/{uid} or testers/{uid} = {enabled, note, added}. The game server reads both.
+const TAGS = { devs: "Dev", testers: "Tester" };
 // The friend code is the 8-character code on the player's Friends screen.
 const FRIEND_CODE = /^[A-HJKMNP-Z2-9]{8}$/;
 
@@ -216,21 +218,22 @@ async function uidOfFriendCode(code) {
 	return uid;
 }
 
-async function addDev(uid, note) {
+// Gives one tag and takes the other one away, in one commit.
+async function addTag(kind, uid, note) {
 	const fields = { enabled: { booleanValue: true } };
 	if (note) fields.note = str(note);
 	await fs("POST", `${FS}:commit`, { writes: [{
-		update: { name: fullName("devs", uid), fields },
+		update: { name: fullName(kind, uid), fields },
 		updateTransforms: [{ fieldPath: "added", setToServerValue: "REQUEST_TIME" }],
-	}] }, "mark this account as dev");
+	}, { delete: fullName(kind === "devs" ? "testers" : "devs", uid) }] }, `mark this account as ${TAGS[kind]}`);
 }
 
-async function patchDev(uid, on) {
+async function patchTag(kind, uid, on) {
 	await fs("POST", `${FS}:commit`, { writes: [{
-		update: { name: fullName("devs", uid), fields: { enabled: { booleanValue: on } } },
+		update: { name: fullName(kind, uid), fields: { enabled: { booleanValue: on } } },
 		updateMask: { fieldPaths: ["enabled"] },
 		currentDocument: { exists: true },
-	}] }, on ? "turn dev on" : "turn dev off");
+	}] }, on ? "turn the tag on" : "turn the tag off");
 }
 
 const cleanName = (v) => Array.from(String(v ?? "").trim()).slice(0, 40).join("").trim() || "Unnamed";
@@ -238,22 +241,26 @@ const validName = (v) => { const n = Array.from(String(v ?? "").trim()); return 
 
 // --- The page ------------------------------------------------------------
 
-let data = null; // {requests, editors, drafts, art, devs}
+let data = null; // {requests, editors, drafts, art, tagged}
 let artBytes = null; // Estimated draft art size, once measured.
 
 async function load() {
-	const [requests, editors, drafts, art, devs] = await Promise.all([
+	const [requests, editors, drafts, art, devs, testers] = await Promise.all([
 		listDocs("access_requests", null, "read the access requests"),
 		listDocs("editors", null, "read the editors"),
 		listDocs("drafts", ["kind", "item_id", "action", "author", "updated"], "read the drafts"),
 		listDocs("draft_art", ["name", "mime", "author", "updated"], "read the draft art"),
 		listDocs("devs", null, "read the dev accounts"),
+		// Until the new Firestore rules are live, only the tester list is missing: the rest of the page works.
+		listDocs("testers", null, "read the testers").catch(() => null),
 	]);
-	devs.sort((a, b) => ms(b.f.added) - ms(a.f.added));
+	// A tester document of the old sign-up flow has no `enabled` field: it is not a tag.
+	const tagged = [...devs.map((d) => ({ ...d, kind: "devs" })), ...(testers || []).filter((d) => typeof d.f.enabled === "boolean").map((d) => ({ ...d, kind: "testers" }))];
+	tagged.sort((a, b) => ms(b.f.added) - ms(a.f.added));
 	requests.sort((a, b) => ms(b.f.requested) - ms(a.f.requested));
 	editors.sort((a, b) => ms(b.f.added) - ms(a.f.added));
 	drafts.sort((a, b) => ms(b.f.updated) - ms(a.f.updated));
-	data = { requests, editors, drafts, art, devs };
+	data = { requests, editors, drafts, art, tagged, testersOpen: testers !== null };
 }
 
 async function refresh() {
@@ -269,7 +276,7 @@ async function refresh() {
 }
 
 function draw() {
-	const { requests, editors, drafts, art, devs } = data;
+	const { requests, editors, drafts, art, tagged, testersOpen } = data;
 	const names = {};
 	for (const e of editors) names[e.id] = e.f.name || "";
 	const author = (uid) => (names[uid] ? `${esc(names[uid])} ` : "") + uidCell(uid || "?");
@@ -292,12 +299,13 @@ function draw() {
 		<td><div class="actions"><button class="btn ghost small" data-act="toggle" data-on="${e.f.enabled === true ? "1" : "0"}" type="button">${e.f.enabled === true ? "Disable" : "Enable"}</button><button class="btn danger small" data-act="remove" type="button">Remove</button></div></td>
 	</tr>`).join("");
 
-	const devRows = devs.map((d) => `<tr data-uid="${esc(d.id)}">
+	const tagRows = tagged.map((d) => `<tr data-uid="${esc(d.id)}" data-kind="${d.kind}">
+		<td><span class="badge ${d.kind === "devs" ? "accent" : "ok"}">${TAGS[d.kind]}</span></td>
 		<td>${esc(d.f.note || "")}</td>
 		<td>${uidCell(d.id)}</td>
 		<td>${esc(localTime(d.f.added))}</td>
-		<td>${d.f.enabled === true ? `<span class="badge ok">Dev</span>` : `<span class="badge warn">Off</span>`}</td>
-		<td><div class="actions"><button class="btn ghost small" data-act="dev-toggle" data-on="${d.f.enabled === true ? "1" : "0"}" type="button">${d.f.enabled === true ? "Turn off" : "Turn on"}</button><button class="btn danger small" data-act="dev-remove" type="button">Remove</button></div></td>
+		<td>${d.f.enabled === true ? `<span class="badge ok">On</span>` : `<span class="badge warn">Off</span>`}</td>
+		<td><div class="actions"><button class="btn ghost small" data-act="tag-toggle" data-on="${d.f.enabled === true ? "1" : "0"}" type="button">${d.f.enabled === true ? "Turn off" : "Turn on"}</button><button class="btn danger small" data-act="tag-remove" type="button">Remove</button></div></td>
 	</tr>`).join("");
 
 	const draftRows = drafts.slice(0, DRAFT_SHOWN).map((d) => `<tr>
@@ -318,15 +326,17 @@ function draw() {
 				: `<p class="muted">No editors yet.</p>`}
 		</section>
 
-		<section class="card"><h2>Dev accounts <span class="count">${devs.length}</span></h2>
-			<p class="muted">A dev account gets every pack, unlimited coins and the dev tools in the game. Other players see a DEV badge before they accept its battle request. The game server checks this list in tester and public builds.</p>
-			<form class="rename-row" data-act="dev-add">
+		<section class="card"><h2>Account tags <span class="count">${tagged.length}</span></h2>
+			<p class="muted"><b>Dev</b>: every card, unlimited coins, all the ready-made decks, and the ruleset settings and dev tools. Other players see a DEV badge.<br><b>Tester</b>: all the ready-made decks. Coins and cards are earned as usual, and there are no extra settings.</p>
+			${testersOpen ? "" : `<p class="error">The Tester tag does not work yet: the new Firestore rules are not live.</p>`}
+			<form class="rename-row" data-act="tag-add">
 				<input type="text" name="code" maxlength="128" placeholder="Friend code or uid" aria-label="Friend code or uid" autocomplete="off" required>
-				<input type="text" name="note" maxlength="40" placeholder="Note (who, which device)" aria-label="Note" autocomplete="off">
-				<button class="btn small" type="submit">Mark as dev</button>
+				<input type="text" name="note" maxlength="40" placeholder="Note (which device, no real names)" aria-label="Note" autocomplete="off">
+				<button class="btn small" type="submit" value="testers">Mark as tester</button>
+				<button class="btn ghost small" type="submit" value="devs">Mark as dev</button>
 			</form>
-			${devs.length ? `<div class="table-wrap"><table><thead><tr><th>Note</th><th>Uid</th><th>Added</th><th>Status</th><th></th></tr></thead><tbody>${devRows}</tbody></table></div>`
-				: `<p class="muted">No dev accounts yet.</p>`}
+			${tagged.length ? `<div class="table-wrap"><table><thead><tr><th>Tag</th><th>Note</th><th>Uid</th><th>Added</th><th>Status</th><th></th></tr></thead><tbody>${tagRows}</tbody></table></div>`
+				: `<p class="muted">No tagged accounts yet.</p>`}
 		</section>
 
 		<section class="card"><h2>Drafts inbox <span class="count">${drafts.length}</span></h2>
@@ -371,7 +381,7 @@ view.addEventListener("click", async (e) => {
 	const act = b.dataset.act;
 	if (act === "dismiss" && !confirm("Dismiss this request? The person can ask again.")) return;
 	if (act === "remove" && !confirm("Remove this editor? Their access ends. Their drafts stay.")) return;
-	if (act === "dev-remove" && !confirm("Remove this dev account? It becomes a normal account. Its cards and coins stay as they are.")) return;
+	if (act === "tag-remove" && !confirm("Remove this tag? It becomes a normal account. Its own cards and coins stay as they are.")) return;
 	b.disabled = true;
 	try {
 		if (act === "give") { await giveAccess(uid, cleanName(tr.dataset.name)); toast("Access given."); }
@@ -381,36 +391,38 @@ view.addEventListener("click", async (e) => {
 			await patchEditor(uid, "enabled", { booleanValue: on }, on ? "enable this editor" : "disable this editor");
 			toast(on ? "Editor enabled." : "Editor disabled.");
 		} else if (act === "remove") { await deleteDoc("editors", uid, "remove this editor"); toast("Editor removed."); }
-		else if (act === "dev-toggle") {
+		else if (act === "tag-toggle") {
 			const on = b.dataset.on !== "1";
-			await patchDev(uid, on);
-			toast(on ? "Dev turned on." : "Dev turned off.");
-		} else if (act === "dev-remove") { await deleteDoc("devs", uid, "remove this dev account"); toast("Dev account removed."); }
+			await patchTag(tr.dataset.kind, uid, on);
+			toast(on ? "Tag turned on." : "Tag turned off.");
+		} else if (act === "tag-remove") { await deleteDoc(tr.dataset.kind, uid, "remove this tag"); toast("Tag removed."); }
 		else { b.disabled = false; return; }
 		await refresh();
 	} catch (err) { toast(err.message, true); b.disabled = false; }
 });
 
 view.addEventListener("submit", async (e) => {
-	const add = e.target.closest("form[data-act='dev-add']");
+	const add = e.target.closest("form[data-act='tag-add']");
 	if (add) {
 		e.preventDefault();
 		const typed = add.elements.code.value.trim();
 		const note = Array.from(add.elements.note.value.trim()).slice(0, 40).join("");
 		const code = typed.toUpperCase().replace(/[\s-]/g, "");
-		const btn = add.querySelector("button");
-		btn.disabled = true;
+		const kind = e.submitter?.value === "devs" ? "devs" : "testers"; // the Enter key gives the smaller tag
+		const btns = add.querySelectorAll("button");
+		const lock = (on) => btns.forEach((x) => { x.disabled = on; });
+		lock(true);
 		try {
 			// A friend code has 8 characters; a Firebase uid has 20 or more.
 			let uid = "";
 			if (FRIEND_CODE.test(code)) uid = await uidOfFriendCode(code);
 			else if (/^[A-Za-z0-9]{20,128}$/.test(typed)) uid = typed;
 			else throw new Error("Type the 8-character friend code from the player's Friends screen, or a uid.");
-			if (!confirm(`Mark this account as dev?\n\nuid ${uid}`)) { btn.disabled = false; return; }
-			await addDev(uid, note);
-			toast("Marked as dev. The game sees it on the account's next server call.");
+			if (!confirm(`Mark this account as ${TAGS[kind]}?\n\nuid ${uid}`)) { lock(false); return; }
+			await addTag(kind, uid, note);
+			toast(`Marked as ${TAGS[kind]}. The game sees it on the account's next server call.`);
 			await refresh();
-		} catch (err) { toast(err.message, true); btn.disabled = false; }
+		} catch (err) { toast(err.message, true); lock(false); }
 		return;
 	}
 	const form = e.target.closest("form[data-act='rename']");
