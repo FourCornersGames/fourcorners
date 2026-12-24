@@ -327,10 +327,10 @@ function draw() {
 		</section>
 
 		<section class="card"><h2>Account tags <span class="count">${tagged.length}</span></h2>
-			<p class="muted"><b>Dev</b>: every card, unlimited coins, all the ready-made decks, and the ruleset settings and dev tools. Other players see a DEV badge.<br><b>Tester</b>: all the ready-made decks. Coins and cards are earned as usual, and there are no extra settings.</p>
+			<p class="muted"><b>Dev</b>: every card, unlimited coins, all the ready-made decks, and the ruleset settings and dev tools. Other players see a DEV badge.<br><b>Tester</b>: all the ready-made decks. Coins and cards are earned as usual, and there are no extra settings.<br>Use the friend code from the Friends screen in the game. The uids in the Editors list are Card Editor sign-ins, not game accounts.</p>
 			${testersOpen ? "" : `<p class="error">The Tester tag does not work yet: the new Firestore rules are not live.</p>`}
 			<form class="rename-row" data-act="tag-add">
-				<input type="text" name="code" maxlength="128" placeholder="Friend code or uid" aria-label="Friend code or uid" autocomplete="off" required>
+				<input type="text" name="code" maxlength="40" placeholder="Friend code" aria-label="Friend code" autocomplete="off" required>
 				<input type="text" name="note" maxlength="40" placeholder="Note (which device, no real names)" aria-label="Note" autocomplete="off">
 				<button class="btn small" type="submit" value="testers">Mark as tester</button>
 				<button class="btn ghost small" type="submit" value="devs">Mark as dev</button>
@@ -413,14 +413,12 @@ view.addEventListener("submit", async (e) => {
 		const lock = (on) => btns.forEach((x) => { x.disabled = on; });
 		lock(true);
 		try {
-			// A friend code has 8 characters; a Firebase uid has 20 or more.
-			let uid = "";
-			if (FRIEND_CODE.test(code)) uid = await uidOfFriendCode(code);
-			else if (/^[A-Za-z0-9]{20,128}$/.test(typed)) uid = typed;
-			else throw new Error("Type the 8-character friend code from the player's Friends screen, or a uid.");
-			if (!confirm(`Mark this account as ${TAGS[kind]}?\n\nuid ${uid}`)) { lock(false); return; }
+			// Friend codes only: a uid from the Editors list is a Card Editor sign-in, not a game account.
+			if (!FRIEND_CODE.test(code)) throw new Error("Type the 8-character friend code from the Friends screen in the game. A uid from the Editors list is not a game account.");
+			const uid = await uidOfFriendCode(code);
+			if (!confirm(`Mark the player with friend code ${code} as ${TAGS[kind]}?`)) { lock(false); return; }
 			await addTag(kind, uid, note);
-			toast(`Marked as ${TAGS[kind]}. The game sees it on the account's next server call.`);
+			toast(`Marked as ${TAGS[kind]}. Close the game fully and open it again to see it.`);
 			await refresh();
 		} catch (err) { toast(err.message, true); lock(false); }
 		return;

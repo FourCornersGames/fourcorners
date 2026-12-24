@@ -330,7 +330,7 @@ dev's own login (REST, no SDK). The `/dev/` gateway opens it (its Card Game card
   **Give access** creates `editors/{uid}` (`enabled: true`, the name, the server time) and deletes the request in
   one commit. **Dismiss** deletes the request.
 - **Editors** (`editors/{uid}`): **Disable** / **Enable**, **Remove** and an inline rename (1 to 40 characters).
-- **Account tags**: **Mark as tester** or **Mark as dev** takes the player's 8-character friend code (or a uid)
+- **Account tags**: **Mark as tester** or **Mark as dev** takes the player's 8-character friend code (not a uid)
   and an optional note. An account has one tag at a time. The game server reads the tag on every request.
   - **Dev** (`devs/{uid}`): every card, unlimited coins, the ready-made decks, the test rules and the dev tools.
     Other players see a DEV badge.
