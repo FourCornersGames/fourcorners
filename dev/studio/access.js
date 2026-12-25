@@ -56,7 +56,7 @@ async function load() {
 refresh.onclick=load;
 document.getElementById("signout").onclick=()=>{
  panel.replaceChildren();
- for (const name of Object.keys(sessionStorage)) if (/^(ia|yt|bk|sh|cg)-dev-|^dev-/.test(name)) sessionStorage.removeItem(name);
+ for (const name of Object.keys(sessionStorage)) if (/^(ia|yt|bk|sh|cg|ll)-dev-|^dev-/.test(name)) sessionStorage.removeItem(name);
  location.replace("/dev/");
 };
 window.addEventListener("pagehide",()=>{clearTimeout(timer);panel.replaceChildren()});

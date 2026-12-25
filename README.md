@@ -229,7 +229,7 @@ at once (each game has its own accounts), each game's own rules decide whether
 that account is a dev there, and a card per game says **Open** or why not ("no
 account with this email and password", "not a dev here yet: needs ..."). Each
 game's session is kept in `sessionStorage` under the keys its panel already
-reads (`ia-dev-*`, `yt-dev-*`, `bk-dev-*`, `sh-dev-*`, `cg-dev-*`), so a panel opens signed in. A panel
+reads (`ia-dev-*`, `yt-dev-*`, `bk-dev-*`, `sh-dev-*`, `cg-dev-*`, `ll-dev-*`), so a panel opens signed in. A panel
 with no session sends you to `/dev/#<game>` and comes back after sign-in;
 **Sign out** in any panel signs out of all of them; every panel has an
 **All Games** link. For one sign-in to open every game, give your dev account
@@ -255,6 +255,16 @@ copy over a web edit. The Bakery repo's rules give `isDev()` accounts
 `requests/`, and write access to `grants/` and `name_blocks/` (plus a made-up
 name in place of a blocked one). Whiskers Cafe needs **Email/Password sign-in switched on**
 (Authentication → Sign-in method) and a dev login with a `devs/{uid}` document.
+
+## Dev panel (`/dev/loaflogic/`, Loaf Logic)
+
+Read-only: the players who signed in (each one's `saves/{uid}`), with level,
+stars, coins, themes, first and last save, an overview, and a page per player.
+There are no names and no ads count, and players who never sign in are not
+there: the game sends nothing for them. The IfIFits repo's rules give `isDev()`
+accounts (`devs/{uid}` with `enabled: true`) read access to `saves/`. It needs
+**Email/Password sign-in switched on** and a dev login (IfIFits
+`docs/ACCOUNTS.md`, "Dev panel").
 
 ## Dev panel (`/dev/yarntoss/`)
 

@@ -47,7 +47,7 @@ window.StudioOverview=function(holder, initial, previous=null, hosted=false){
     body+='<div class="bar"><span>'+at+'+</span><div><i style="width:'+(p||0)+'%"></i></div><strong>'+number(x)+'</strong><em>'+(p===null?'—':p+'%')+'</em></div>';
    }
   }
-  if(k==='loaflogic')body+='<p>'+tr('Only save counts and sync dates are queried. The progress JSON remains private.','Seuls les dénombrements et les dates de synchronisation sont interrogés. La progression reste privée.')+'</p>';
+  if(k==='loaflogic')body+='<p>'+tr('This report uses only save counts and sync dates.','Ce rapport utilise seulement les dénombrements et les dates de synchronisation.')+'</p>';
  }else body='<p>'+(k==='topple'?tr('TestFlight only. No Firebase integration.','TestFlight seulement. Sans Firebase.'):g.status==='capped'?tr('Query reached the safety cap.','Limite de requête atteinte.'):tr('Firebase unavailable.','Firebase indisponible.'))+'</p>';
  if(apple&&Number.isSafeInteger(apple.number)&&['VALID','PROCESSING','INVALID','FAILED'].includes(apple.status)){
   body+='<aside><h3>TestFlight · '+apple.number+' · '+apple.status+'</h3><small>'+date(apple.uploadedAt)+'</small><div class="metrics">';
