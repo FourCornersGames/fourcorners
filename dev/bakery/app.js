@@ -319,17 +319,31 @@ function failed(e) {
 
 // --- Players ---------------------------------------------------------------
 
+// players/{uid}.account, as the badge shows it.
+const ACCOUNTS = { play_games: "Play Games", game_center: "Game Center", guest: "guest" };
+
+function accountBadge(account) {
+	const real = account === "play_games" || account === "game_center";
+	return `<span class="badge${real ? " ok" : ""}">${esc(ACCOUNTS[account] || account || "unknown")}</span>`;
+}
+
+// The game sends no name for Game Center players (the privacy policy says their
+// nickname stays in the friend profile), so they are told apart by their uid.
+function playerLabel(p, uid) {
+	return p.name || `${ACCOUNTS[p.account] || "No name"} · ${uid.slice(0, 6)}`;
+}
+
 async function showPlayers() {
 	view.innerHTML = `<p class="loading">Loading players…</p>`;
 	try {
 		if (!playersCache) playersCache = await listPlayers();
 		const devs = await devUids();
 		const draw = (q) => {
-			const list = playersCache.filter((p) => !q || String(p.name || "").toLowerCase().includes(q) || p.uid.toLowerCase().includes(q));
+			const list = playersCache.filter((p) => !q || playerLabel(p, p.uid).toLowerCase().includes(q) || p.uid.toLowerCase().includes(q));
 			$("#rows").innerHTML = list.map((p) => `<tr>
-				<td><a class="name-link" href="#/player/${encodeURIComponent(p.uid)}">${esc(p.name || "(no name)")}</a>
+				<td><a class="name-link" href="#/player/${encodeURIComponent(p.uid)}">${esc(playerLabel(p, p.uid))}</a>
 					${devs.has(p.uid) ? ` <span class="badge accent">dev</span>` : ""}
-					${p.account === "play_games" ? ` <span class="badge ok">Play Games</span>` : ` <span class="badge">guest</span>`}</td>
+					${accountBadge(p.account)}</td>
 				${COLUMNS.map(([k, , kind]) => `<td class="${kind === "text" || kind === "when" ? "" : "num"}">${cell(kind, p[k])}</td>`).join("")}
 			</tr>`).join("");
 			$("#shown").textContent = `${list.length} of ${playersCache.length}`;
@@ -370,9 +384,9 @@ async function showPlayer(uid) {
 		}).join("");
 		view.innerHTML = `
 			<div class="player-head">
-				<h1>${esc(p.name || "(no name)")}</h1>
+				<h1>${esc(playerLabel(p, uid))}</h1>
 				${devs.has(uid) ? `<span class="badge accent">dev</span>` : ""}
-				${p.account ? `<span class="badge ${p.account === "play_games" ? "ok" : ""}">${esc(p.account)}</span>` : ""}
+				${p.account ? accountBadge(p.account) : ""}
 				${p.club ? `<span class="badge warn">Club</span>` : ""}${p.no_ads ? `<span class="badge">No Ads</span>` : ""}
 				<span class="uid">${esc(uid)}</span>
 			</div>
