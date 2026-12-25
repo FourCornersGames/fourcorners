@@ -647,6 +647,8 @@ function renderPlayer() {
 					<input id="f-b" type="number" min="0" data-num="buttons" value="${num(d.buttons)}">
 				</div>
 				<p class="muted small">Room index: −1 = nothing cleared, 0 = Day 1 · Room 1, ${ROOMS_PER_DAY} rooms a day. The leaderboard entry follows these when you save.</p>
+				<p class="muted small">Best room and kills are one run's result: the game only saves a new best with more kills than this. Reset them together.</p>
+				<button class="btn ghost small" type="button" id="reset-best">Reset Best Run</button>
 			</section>
 
 			<section class="card ${mark("meta.savings", "meta.levels", "meta.kit")}">
@@ -800,6 +802,7 @@ function renderPlayer() {
 			renderPlayer();
 		} catch (e) { toast(e.message, true); }
 	});
+	$("#reset-best").addEventListener("click", () => { clearBest(); toast("Best run cleared. Save to apply it."); });
 	$("#discard").addEventListener("click", () => { P.draft = clone(P.orig); renderPlayer(); });
 	$("#save").addEventListener("click", savePlayer);
 }
@@ -808,6 +811,32 @@ function updateSavebar() {
 	const changed = changedPaths();
 	$("#savebar").hidden = !changed.length;
 	$("#savebar-what").textContent = changed.join(", ");
+}
+
+// high_level_index and high_kill_count are one pair (SaveManager
+// .record_run_result()): the game records a new best only when a run beats the
+// saved kills, so clearing the room alone blocks every later best.
+// Writes to the inputs instead of rendering again: a new render between
+// leaving a field and the click on Save would lose that click.
+function clearBest() {
+	P.draft.high_level_index = -1;
+	P.draft.high_kill_count = 0;
+	$("#f-hli").value = -1;
+	$("#f-hkc").value = 0;
+	$("#hli-hint").textContent = roomLabel(-1);
+	updateSavebar();
+}
+
+// Why the best-run pair can't be saved as it is, or "".
+function bestProblem() {
+	const room = num(P.draft.high_level_index, -1);
+	const kills = num(P.draft.high_kill_count);
+	const oldRoom = num(P.orig.high_level_index, -1);
+	const oldKills = num(P.orig.high_kill_count);
+	if (room === oldRoom && kills === oldKills) return "";
+	if ((room < 0) !== (kills <= 0)) return "Best room and kills must be cleared together. Use Reset Best Run, or set both.";
+	if (room < oldRoom && kills >= oldKills) return `You lowered the best room but not its kills (${kills}). The player would have to beat those kills to get a new best. Lower the kills too, or use Reset Best Run.`;
+	return "";
 }
 
 // One delegated handler for every editor control on the player page.
@@ -860,7 +889,10 @@ view.addEventListener("change", (e) => {
 	} else if (ds.tutorial !== undefined) {
 		tutorial()[ds.tutorial] = el.checked;
 	} else {
-		return; // Number inputs are handled on "input".
+		// Number inputs are handled on "input". Clearing half of the best run
+		// clears the other half, once the field is left.
+		if ((ds.num === "high_level_index" && d.high_level_index < 0) || (ds.num === "high_kill_count" && el.value !== "" && d.high_kill_count <= 0)) clearBest();
+		return;
 	}
 	renderPlayer();
 });
@@ -890,6 +922,8 @@ async function toggleHidden() {
 async function savePlayer() {
 	const changed = changedPaths();
 	if (!changed.length) return;
+	const problem = bestProblem();
+	if (problem) return toast(problem, true);
 	const o = P.orig;
 	const d = P.draft;
 	const seq = (o.dev_edit_seq || 0) + 1;
