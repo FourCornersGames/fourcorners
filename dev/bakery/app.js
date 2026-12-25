@@ -327,8 +327,8 @@ function accountBadge(account) {
 	return `<span class="badge${real ? " ok" : ""}">${esc(ACCOUNTS[account] || account || "unknown")}</span>`;
 }
 
-// The game sends no name for Game Center players (the privacy policy says their
-// nickname stays in the friend profile), so they are told apart by their uid.
+// Builds before player names (1.1) send no name for Game Center players, so
+// those are told apart by their uid.
 function playerLabel(p, uid) {
 	return p.name || `${ACCOUNTS[p.account] || "No name"} · ${uid.slice(0, 6)}`;
 }
