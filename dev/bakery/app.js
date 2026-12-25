@@ -48,8 +48,10 @@ const COLUMNS = [
 	["purchases", "Buys", "num"],
 	["ads_watched", "Ads", "num"],
 	["version", "Version", "text"],
+	["first_seen_unix", "Started", "date"],
 	["last_seen", "Last seen", "when"],
 ];
+const TEXT_KINDS = ["text", "when", "date"];
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const view = $("#view");
@@ -91,7 +93,13 @@ function when(v) {
 	return new Date(ms).toLocaleDateString("en-CA", { year: "numeric", month: "short", day: "numeric" });
 }
 
+// Unix seconds -> the date only, or "" when it isn't known.
+function day(v) {
+	return Number(v) > 0 ? new Date(v * 1000).toLocaleDateString("en-CA", { year: "numeric", month: "short", day: "numeric" }) : "";
+}
+
 function cell(kind, v) {
+	if (kind === "date") return esc(day(v));
 	if (kind === "num") return fmt(v);
 	if (kind === "hours") return Number(v || 0).toFixed(1);
 	if (kind === "when") return esc(when(v));
@@ -347,7 +355,7 @@ async function showPlayers() {
 				<td><a class="name-link" href="#/player/${encodeURIComponent(p.uid)}">${esc(playerLabel(p, p.uid))}</a>
 					${devs.has(p.uid) ? ` <span class="badge accent">dev</span>` : ""}
 					${accountBadge(p.account)}</td>
-				${COLUMNS.map(([k, , kind]) => `<td class="${kind === "text" || kind === "when" ? "" : "num"}">${cell(kind, p[k])}</td>`).join("")}
+				${COLUMNS.map(([k, , kind]) => `<td class="${TEXT_KINDS.includes(kind) ? "" : "num"}">${cell(kind, p[k])}</td>`).join("")}
 			</tr>`).join("");
 			$("#shown").textContent = `${list.length} of ${playersCache.length}`;
 		};
@@ -360,10 +368,10 @@ async function showPlayers() {
 				<button class="btn ghost small" id="reload" type="button">Reload</button>
 			</div>
 			<div class="card table-wrap"><table>
-				<thead><tr><th>Name</th>${COLUMNS.map(([, h, kind]) => `<th class="${kind === "text" || kind === "when" ? "" : "num"}">${esc(h)}</th>`).join("")}</tr></thead>
+				<thead><tr><th>Name</th>${COLUMNS.map(([, h, kind]) => `<th class="${TEXT_KINDS.includes(kind) ? "" : "num"}">${esc(h)}</th>`).join("")}</tr></thead>
 				<tbody id="rows"></tbody>
 			</table></div>
-			<p class="muted small">Newest first (last seen), up to ${LIST_MAX}. From each player's players/{uid} summary, written by the game.</p>`;
+			<p class="muted small">Newest first (last seen), up to ${LIST_MAX}. From each player's players/{uid} summary, written by the game. Started is the day the game first ran for that player.</p>`;
 		draw("");
 		$("#search").addEventListener("input", (e) => draw(e.target.value.trim().toLowerCase()));
 		$("#reload").addEventListener("click", () => { playersCache = null; devsCache = null; showPlayers(); });
@@ -382,8 +390,8 @@ async function showPlayer(uid) {
 		try { save = s.save ? JSON.parse(s.save) : null; } catch (_) { save = null; }
 		const summary = Object.keys(p).sort().map((k) => {
 			const v = p[k];
-			const shown = v && typeof v === "object" ? `<code>${esc(JSON.stringify(v))}</code>` : k === "last_seen" ? `${esc(when(v))} <span class="muted small">${esc(v)}</span>` : esc(typeof v === "number" ? fmt(v) : v);
-			return `<tr><th>${esc(k)}</th><td>${shown}</td></tr>`;
+			const shown = v && typeof v === "object" ? `<code>${esc(JSON.stringify(v))}</code>` : k === "first_seen_unix" ? esc(day(v)) : k === "last_seen" ? `${esc(when(v))} <span class="muted small">${esc(v)}</span>` : esc(typeof v === "number" ? fmt(v) : v);
+			return `<tr><th>${esc(k === "first_seen_unix" ? "started" : k)}</th><td>${shown}</td></tr>`;
 		}).join("");
 		view.innerHTML = `
 			<div class="player-head">
