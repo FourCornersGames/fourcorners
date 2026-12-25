@@ -4,7 +4,8 @@
  * writes), a player's page with the summary and the whole cloud save
  * (saves/{uid}) with a backup download, and config/app.
  *
- * The one thing it writes: dev grants (grants/{uid}), coins and Sprinkles
+ * It writes two things. Blocked names (name_blocks/{uid}, see "Names" below).
+ * And dev grants (grants/{uid}), coins and Sprinkles
  * given or taken on a player's page. The save itself is never edited here:
  * the game keeps the phone's copy over a web edit of saves/{uid}. grants/{uid}
  * holds running totals ({coins, sprinkles, note, message, by, at}; the message
@@ -296,6 +297,7 @@ async function boot() {
 	$("#who-name").textContent = auth.email || "dev";
 	$("#nav").hidden = $("#who").hidden = false;
 	route();
+	queryDocs("reports").then((r) => markReports(r.length)).catch(() => {});
 }
 
 function route() {
@@ -306,6 +308,7 @@ function route() {
 	});
 	window.scrollTo(0, 0);
 	if (name === "player" && arg) showPlayer(decodeURIComponent(arg));
+	else if (name === "reports") showReports();
 	else if (name === "config") showConfig();
 	else showPlayers();
 }
@@ -327,8 +330,8 @@ function accountBadge(account) {
 	return `<span class="badge${real ? " ok" : ""}">${esc(ACCOUNTS[account] || account || "unknown")}</span>`;
 }
 
-// The game sends no name for Game Center players (the privacy policy says their
-// nickname stays in the friend profile), so they are told apart by their uid.
+// Builds before player names (1.1) send no name for Game Center players, so
+// those are told apart by their uid.
 function playerLabel(p, uid) {
 	return p.name || `${ACCOUNTS[p.account] || "No name"} · ${uid.slice(0, 6)}`;
 }
@@ -372,7 +375,7 @@ async function showPlayers() {
 async function showPlayer(uid) {
 	view.innerHTML = `<p class="loading">Loading player…</p>`;
 	try {
-		const [pDoc, sDoc, gDoc, devs] = await Promise.all([getDoc(`players/${uid}`), getDoc(`saves/${uid}`), getDoc(`grants/${uid}`).catch((e) => ({ failed: e })), devUids()]);
+		const [pDoc, sDoc, gDoc, devs, names] = await Promise.all([getDoc(`players/${uid}`), getDoc(`saves/${uid}`), getDoc(`grants/${uid}`).catch((e) => ({ failed: e })), devUids(), nameState(uid).catch((e) => ({ failed: e }))]);
 		const p = decodeFields(pDoc?.fields);
 		const s = decodeFields(sDoc?.fields);
 		let save = null;
@@ -409,11 +412,13 @@ async function showPlayer(uid) {
 						<div class="toolbar" style="margin-top:12px"><button class="btn small" id="backup" type="button">Download Backup</button></div>
 						<p class="muted small">Read-only: the game keeps the phone's copy over a web edit of the save. Use Give Coins and Sprinkles instead.</p>` : `<p class="muted">No cloud save.</p>`}
 				</div>
+				${nameCard(uid, names)}
 				${grantCard(uid, save, gDoc)}
 				${save ? `<div class="card wide"><h2>Save data</h2><details><summary>Show the whole save (JSON)</summary><pre class="small" style="white-space:pre-wrap;word-break:break-word">${esc(JSON.stringify(save, null, 2))}</pre></details></div>` : ""}
 			</div>`;
 		$("#backup")?.addEventListener("click", () => download(`catcafe-${uid}-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ uid, doc: s }, null, 2)));
 		wireGrant(uid, save, gDoc);
+		wireName(uid, names);
 	} catch (e) { failed(e); }
 }
 
@@ -542,6 +547,183 @@ function wireGrant(uid, save, gDoc) {
 			if (raced) showPlayer(uid);
 		}
 	});
+}
+
+// --- Names: reports, blocks and strikes ------------------------------------------
+//
+// name_blocks/{uid}: {blocked, strikes, by, at} (Bakery docs/ACCOUNTS.md,
+// "Blocked names"). Blocking a name, in one commit: adds it to the list and one
+// strike, puts the made-up name on the player's friend profile and on the
+// requests they sent, and deletes the reports about them. The game then asks for a
+// new name; at MAX_STRIKES it only allows the made-up one.
+
+const MAX_STRIKES = 3; // Same as PlayerNames.MAX_STRIKES and the rules.
+
+// PlayerNames.made_up(): Godot's String.hash() (djb2, 32 bits) of the uid.
+function madeUpName(uid) {
+	let h = 5381;
+	for (const c of uid) h = (Math.imul(h, 33) + c.codePointAt(0)) >>> 0;
+	return `Whiskers ${String(h % 10000).padStart(4, "0")}`;
+}
+
+const isMadeUp = (name) => /^Whiskers [0-9]{4}$/.test(name);
+
+async function queryDocs(collection, field, value) {
+	const rows = await fs("POST", `${FS}:runQuery`, { structuredQuery: {
+		from: [{ collectionId: collection }],
+		...(field ? { where: { fieldFilter: { field: { fieldPath: field }, op: "EQUAL", value: { stringValue: value } } } } : {}),
+		limit: 300,
+	} });
+	return rows.filter((r) => r.document).map((r) => ({ path: r.document.name.slice(DOCS.length + 1), ...decodeFields(r.document.fields) }));
+}
+
+// Everything the panel knows about one player's name.
+async function nameState(uid) {
+	const [profile, blocks, player] = await Promise.all([getDoc(`profiles/${uid}`), getDoc(`name_blocks/${uid}`), getDoc(`players/${uid}`)]);
+	const b = decodeFields(blocks?.fields);
+	return {
+		profile: !!profile, blocksDoc: blocks,
+		shown: profile ? decodeFields(profile.fields).name || "" : decodeFields(player?.fields).name || "",
+		blocked: b.blocked || [], strikes: Number(b.strikes || 0), at: b.at || "",
+	};
+}
+
+// The list keeps each blocked name as typed and in small letters. The rules'
+// lower() changes only A to Z, so a name with accents is also kept the way
+// lower() leaves it.
+function nameForms(name) {
+	const az = (s) => s.replace(/[A-Z]/g, (c) => c.toLowerCase());
+	return [name, name.toLowerCase(), az(name), az(name.toUpperCase())];
+}
+
+function writeBlocks(uid, st, blocked, strikes) {
+	return {
+		update: { name: docName(`name_blocks/${uid}`), fields: {
+			blocked: { arrayValue: { values: blocked.map((n) => ({ stringValue: n })) } },
+			strikes: { integerValue: String(strikes) },
+			by: { stringValue: auth.uid },
+		} },
+		updateTransforms: [{ fieldPath: "at", setToServerValue: "REQUEST_TIME" }],
+		currentDocument: st.blocksDoc ? { updateTime: st.blocksDoc.updateTime } : { exists: false },
+	};
+}
+
+async function blockName(uid, name) {
+	const st = await nameState(uid);
+	if (!name || isMadeUp(name)) return toast("That is a made-up name: there is nothing to block.", true), false;
+	if (st.blocked.includes(name)) return toast("That name is already blocked.", true), false;
+	if (!st.profile) return toast("This player has no friend profile, so no other player sees their name.", true), false;
+	const strikes = st.strikes + 1;
+	const made = madeUpName(uid);
+	if (!confirm(`Block the name "${name}"?\n\nFriends see "${made}" from now on. This is strike ${strikes} of ${MAX_STRIKES}.${strikes >= MAX_STRIKES ? "\nThey can't choose a name any more." : "\nTheir game asks them to choose a new name."}`)) return false;
+	const [asked, reports] = await Promise.all([queryDocs("requests", "from", uid), queryDocs("reports", "to", uid)]);
+	const rename = (path) => ({ update: { name: docName(path), fields: { name: { stringValue: made } } }, updateMask: { fieldPaths: ["name"] }, currentDocument: { exists: true } });
+	const names = [...new Set([...st.blocked, ...nameForms(name)])];
+	// Only a name still shown is replaced: they may have changed it since the report.
+	const same = (n) => String(n).toLowerCase() === name.toLowerCase();
+	await fs("POST", `${FS}:commit`, { writes: [
+		writeBlocks(uid, st, names, strikes),
+		...(same(st.shown) || strikes >= MAX_STRIKES ? [rename(`profiles/${uid}`)] : []),
+		...asked.filter((r) => same(r.name) || strikes >= MAX_STRIKES).map((r) => rename(r.path)),
+		...reports.map((r) => ({ delete: docName(r.path) })),
+	] });
+	toast(`Blocked. Strike ${strikes} of ${MAX_STRIKES}.`);
+	return true;
+}
+
+// Takes the newest block and its strike back (a mistake).
+async function undoBlock(uid) {
+	const st = await nameState(uid);
+	if (!st.strikes) return false;
+	const newest = (st.blocked[st.blocked.length - 1] || "").toLowerCase();
+	const last = st.blocked.find((n) => n.toLowerCase() === newest) || ""; // As it was typed.
+	const left = st.blocked.filter((n) => n.toLowerCase() !== newest);
+	const strikes = st.strikes - 1;
+	if (!confirm(`Take back the last strike, and allow "${last}" again?\n\n${strikes} strike(s) are left. The player can choose the name again in Settings → Account.`)) return false;
+	await fs("POST", `${FS}:commit`, { writes: [strikes > 0 ? writeBlocks(uid, st, left, strikes)
+		: { delete: docName(`name_blocks/${uid}`), currentDocument: { updateTime: st.blocksDoc.updateTime } }] });
+	toast("Taken back.");
+	return true;
+}
+
+// Runs a button's action; reloads when it did something.
+function act(button, action, reload) {
+	button.addEventListener("click", async () => {
+		button.disabled = true;
+		try {
+			if (await action()) return reload();
+		} catch (e) {
+			toast(["FAILED_PRECONDITION", "ALREADY_EXISTS", "ABORTED"].includes(e.code) ? "Someone changed this meanwhile. Try again." : e.message, true);
+		}
+		button.disabled = false;
+	});
+}
+
+function nameCard(uid, st) {
+	if (st.failed) return `<div class="card"><h2>Name</h2><p class="error">${esc(st.failed.message)}</p></div>`;
+	const can = st.profile && st.shown && !isMadeUp(st.shown);
+	return `<div class="card">
+		<h2>Name</h2>
+		<table><tbody>
+			<tr><th>${st.profile ? "Friends see" : "Name (no friends yet)"}</th><td>${esc(st.shown || "(no name)")}</td></tr>
+			<tr><th>Strikes</th><td>${st.strikes} of ${MAX_STRIKES}${st.at ? ` <span class="muted small">last ${esc(when(st.at))}</span>` : ""}</td></tr>
+			${st.blocked.length ? `<tr><th>Blocked</th><td>${esc(st.blocked.filter((n, i, all) => all.findIndex((m) => m.toLowerCase() === n.toLowerCase()) === i).join(", "))}</td></tr>` : ""}
+		</tbody></table>
+		<div class="toolbar" style="margin-top:12px">
+			${can ? `<button class="btn small" id="n-block" type="button">Block Name</button>` : ""}
+			${st.strikes ? `<button class="btn ghost small" id="n-undo" type="button">Undo Last Strike</button>` : ""}
+		</div>
+		<p class="muted small">Blocking shows "${esc(madeUpName(uid))}" to friends at once and gives one strike. The game asks for a new name at its next start. After ${MAX_STRIKES} strikes they can't choose a name. They keep their cafe and what they bought.</p>
+	</div>`;
+}
+
+function wireName(uid, st) {
+	const block = $("#n-block"), undo = $("#n-undo");
+	if (block) act(block, () => blockName(uid, st.shown), () => showPlayer(uid));
+	if (undo) act(undo, () => undoBlock(uid), () => showPlayer(uid));
+}
+
+async function showReports() {
+	view.innerHTML = `<p class="loading">Loading reports…</p>`;
+	try {
+		const reports = await queryDocs("reports");
+		// One row for each reported player and name.
+		const groups = new Map();
+		for (const r of reports) {
+			const key = `${r.to}/${r.name}`;
+			if (!groups.has(key)) groups.set(key, { uid: r.to, name: r.name, at: r.at, paths: [] });
+			const g = groups.get(key);
+			g.paths.push(r.path);
+			if (r.at > g.at) g.at = r.at;
+		}
+		const rows = await Promise.all([...groups.values()].map(async (g) => ({ ...g, st: await nameState(g.uid) })));
+		rows.sort((a, b) => b.paths.length - a.paths.length || (a.at < b.at ? 1 : -1));
+		view.innerHTML = `
+			<h1>Name Reports</h1>
+			<p class="muted">Names that players reported in the Friends tab. Block Name gives a strike and clears every report about that player. Dismiss deletes the report and changes nothing for the player.</p>
+			${rows.length ? `<div class="table-wrap"><table>
+				<thead><tr><th>Reported name</th><th>Friends see now</th><th>Reports</th><th>Strikes</th><th>Last report</th><th></th></tr></thead>
+				<tbody>${rows.map((g, i) => `<tr>
+					<td><a href="#/player/${esc(g.uid)}">${esc(g.name)}</a></td>
+					<td>${g.st.profile ? esc(g.st.shown || "(no name)") : `<span class="muted">account deleted</span>`}</td>
+					<td>${g.paths.length}</td><td>${g.st.strikes} of ${MAX_STRIKES}</td><td>${esc(when(g.at))}</td>
+					<td><button class="btn small" data-block="${i}" type="button">Block Name</button> <button class="btn ghost small" data-dismiss="${i}" type="button">Dismiss</button></td>
+				</tr>`).join("")}</tbody></table></div>` : `<p class="muted">No reports.</p>`}`;
+		rows.forEach((g, i) => {
+			act($(`[data-block="${i}"]`), () => blockName(g.uid, g.name), showReports);
+			act($(`[data-dismiss="${i}"]`), async () => {
+				await fs("POST", `${FS}:commit`, { writes: g.paths.map((p) => ({ delete: docName(p) })) });
+				return true;
+			}, showReports);
+		});
+		markReports(reports.length);
+	} catch (e) { failed(e); }
+}
+
+// The number of reports waiting, on the Reports link.
+function markReports(count) {
+	const link = $('#nav a[data-view="reports"]');
+	if (link) link.textContent = count ? `Reports (${count})` : "Reports";
 }
 
 // --- Config ---------------------------------------------------------------

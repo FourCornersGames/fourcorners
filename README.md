@@ -246,10 +246,14 @@ version, the whole save as JSON, a backup download) and `config/app`.
 **Give Coins and Sprinkles** on a player page (2026-12-13) writes running
 totals to `grants/{uid}`; the game takes in what its save hasn't yet, within 5
 minutes while open or at its next launch (Bakery `docs/CLOUD_SAVE.md`, "Dev
-grants"). The save itself is never edited here: the game keeps the phone's
+grants"). **Reports** (2026-12-24) lists the names that players reported, with Block Name
+and Dismiss; a player page has Block Name and Undo Last Strike (Bakery
+`docs/ACCOUNTS.md`, "Blocked names"). The save itself is never edited here: the game keeps the phone's
 copy over a web edit. The Bakery repo's rules give `isDev()` accounts
 (`devs/{uid}` with `enabled: true`) read access to `players/`, `saves/`,
-`names/`, `devs/` and `grants/`, and write access to `grants/` only. Whiskers Cafe needs **Email/Password sign-in switched on**
+`names/`, `devs/`, `grants/`, `reports/`, `name_blocks/`, `profiles/` and
+`requests/`, and write access to `grants/` and `name_blocks/` (plus a made-up
+name in place of a blocked one). Whiskers Cafe needs **Email/Password sign-in switched on**
 (Authentication → Sign-in method) and a dev login with a `devs/{uid}` document.
 
 ## Dev panel (`/dev/yarntoss/`)

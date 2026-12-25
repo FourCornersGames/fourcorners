@@ -16,7 +16,8 @@
 	Whiskers Cafe (the Bakery repo) dev panel. Not linked from anywhere; the Firestore
 	rules (isDev() in the Bakery repo's firebase/firestore.rules: a devs/{uid}
 	document with enabled: true) are what protect the data, not this URL.
-	See README.md "Dev panels". It writes only grants/{uid} (coins and Sprinkles given).
+	See README.md "Dev panels". It writes only grants/{uid} (coins and Sprinkles given) and
+	name_blocks/{uid} (blocked names, with the made-up name that replaces one).
 -->
 <header class="top">
 	<div class="bar">
@@ -24,6 +25,7 @@
 		<a class="brand" href="#/players"><img src="/catcafe/img/icon.webp" alt="" width="28" height="28">Whiskers Cafe <span>Dev</span></a>
 		<nav id="nav" hidden>
 			<a href="#/players" data-view="players">Players</a>
+			<a href="#/reports" data-view="reports">Reports</a>
 			<a href="#/config" data-view="config">Config</a>
 		</nav>
 		<div class="who" id="who" hidden><span id="who-name"></span><button class="link" id="sign-out" type="button">Sign out</button></div>
