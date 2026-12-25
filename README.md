@@ -258,13 +258,16 @@ name in place of a blocked one). Whiskers Cafe needs **Email/Password sign-in sw
 
 ## Dev panel (`/dev/loaflogic/`, Loaf Logic)
 
-Read-only: the players who signed in (each one's `saves/{uid}`), with level,
-stars, coins, themes, first and last save, an overview, and a page per player.
-There are no names and no ads count, and players who never sign in are not
-there: the game sends nothing for them. The IfIFits repo's rules give `isDev()`
-accounts (`devs/{uid}` with `enabled: true`) read access to `saves/`. It needs
-**Email/Password sign-in switched on** and a dev login (IfIFits
-`docs/ACCOUNTS.md`, "Dev panel").
+Read-only, no names. Two lists that are not linked, so never add them up:
+- **Play Stats** (`players/{uid}`): players of 14 or over who said Yes to "Share
+  Play Stats?" (1.44.0 or later): level, stars, coins, themes, ads watched,
+  sessions, days played, version, last seen. Empty until stats are switched on
+  (IfIFits `docs/PLAYER_SUMMARY_PLAN.md`).
+- **Cloud Saves** (`saves/{uid}`): players who tapped Sign In.
+
+The IfIFits repo's rules give `isDev()` accounts (`devs/{uid}` with
+`enabled: true`) read access. It needs **Email/Password sign-in switched on**
+and a dev login (IfIFits `docs/ACCOUNTS.md`, "Dev panel").
 
 ## Dev panel (`/dev/yarntoss/`)
 

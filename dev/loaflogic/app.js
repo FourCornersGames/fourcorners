@@ -1,9 +1,12 @@
 /* Loaf Logic dev panel (the IfIFits repo's game; Firebase project loaflogic-fcg).
  *
- * Only players who signed in: the game sends nothing for anyone else. It reads
- * each one's cloud save (saves/{uid}: data (JSON of the progress), rev,
- * saved_at, format) and never writes. There are no names: the game never
- * reads one, so a player is the start of their Firebase uid.
+ * Two lists, and it never writes:
+ * - Play stats (players/{uid}): players of 14 or over who said Yes to "Share
+ *   Play Stats?" (1.44.0 or later), under a random ID. app/autoload/player_summary.gd.
+ * - Cloud saves (saves/{uid}): players who tapped Sign In. data (JSON of the
+ *   progress), rev, saved_at, format.
+ * The two IDs are not linked, on purpose: one person can be in both lists, so
+ * never add them up. There are no names: the game never reads one.
  *
  * Firebase Auth and Firestore over REST (no SDK). Every read is checked by the
  * game's rules: isDev() in the IfIFits repo's firebase/firestore.rules
@@ -28,7 +31,28 @@ const COLUMNS = [
 	["started", "First save", "date"],
 	["saved", "Last save", "when"],
 ];
-const TEXT_KINDS = ["when", "date"];
+const STAT_COLUMNS = [
+	["level", "Level", "num"],
+	["stars", "Stars", "num"],
+	["best", "Best Endless", "num"],
+	["coins", "Coins", "num"],
+	["themes", "Themes", "num"],
+	["adsRewarded", "Reward ads", "num"],
+	["adsBetween", "Ads between levels", "num"],
+	["sessions", "Sessions", "num"],
+	["days", "Days played", "num"],
+	["version", "Version", "text"],
+	["platform", "Phone", "text"],
+	["started", "Since", "gameday"],
+	["seen", "Last seen", "when"],
+];
+const PLATFORMS = { android: "Android", ios: "iPhone", other: "Other" };
+// AdService.PLACEMENTS: what a reward ad was watched for.
+const AD_NAMES = {
+	free_coins: "Free coins", revive: "Second Chance", solution: "Level solution", booster: "Booster",
+	streak_saver: "Streak saver", theme_trial: "Theme trial", level_end: "End of a level", endless_game_over: "End of Endless",
+};
+const TEXT_KINDS = ["when", "date", "gameday", "text"];
 
 // app/data/themes.json and strings.csv. Midnight Box is free for everyone.
 const THEMES = {
@@ -76,6 +100,7 @@ function day(v) {
 function cell(kind, v) {
 	if (kind === "num") return fmt(v);
 	if (kind === "date") return esc(day(v));
+	if (kind === "gameday") return esc(gameDay(v));
 	if (kind === "when") return esc(when(v));
 	return esc(v);
 }
@@ -168,6 +193,34 @@ function player(doc) {
 	};
 }
 
+// A players/{uid} document -> what the panel shows.
+function stat(doc) {
+	const f = decodeFields(doc.fields);
+	const ads = Object.entries(obj(f.ads_rewarded)).map(([k, n]) => [k, num(n)]).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
+	const owned = (Array.isArray(f.themes) ? f.themes : []).map(String).filter((t) => t !== "midnight");
+	return {
+		uid: doc.name.split("/").pop(), account: f.account === true,
+		level: num(f.level), stars: num(f.stars), best: num(f.best_score), coins: num(f.coins), bestStreak: num(f.best_streak),
+		owned, themes: owned.length, theme: String(f.theme || "midnight"),
+		ads, adsRewarded: ads.reduce((sum, [, n]) => sum + n, 0), adsBetween: num(f.ads_between),
+		sessions: num(f.sessions), days: num(f.days_played), started: num(f.started),
+		version: String(f.version || ""), platform: PLATFORMS[f.platform] || "Other", seen: f.last_seen,
+	};
+}
+
+let statCache = null;
+
+async function stats() {
+	if (statCache) return statCache;
+	const rows = await fs("POST", ":runQuery", { structuredQuery: {
+		from: [{ collectionId: "players" }],
+		orderBy: [{ field: { fieldPath: "last_seen" }, direction: "DESCENDING" }],
+		limit: LIST_MAX,
+	} });
+	statCache = rows.filter((r) => r.document).map((r) => stat(r.document));
+	return statCache;
+}
+
 let cache = null;
 
 async function players() {
@@ -213,10 +266,16 @@ async function boot() {
 function route() {
 	if (!auth.uid) return;
 	const [, name, arg = ""] = location.hash.split("/");
-	document.querySelector("#nav a").setAttribute("aria-current", "page");
+	const tab = name === "saves" || name === "player" ? "saves" : "stats";
+	for (const a of document.querySelectorAll("#nav a")) {
+		if (a.dataset.view === tab) a.setAttribute("aria-current", "page");
+		else a.removeAttribute("aria-current");
+	}
 	window.scrollTo(0, 0);
 	if (name === "player" && arg) showPlayer(decodeURIComponent(arg));
-	else showPlayers();
+	else if (name === "stat" && arg) showStat(decodeURIComponent(arg));
+	else if (name === "saves") showPlayers();
+	else showStats();
 }
 
 window.addEventListener("hashchange", route);
@@ -227,23 +286,109 @@ function failed(e) {
 }
 
 const themeName = (id) => (Object.hasOwn(THEMES, id) ? THEMES[id] : id);
+const adName = (id) => (Object.hasOwn(AD_NAMES, id) ? AD_NAMES[id] : id);
 const label = (p) => `Player ${p.uid.slice(0, 6)}`;
 const td = (kind) => (TEXT_KINDS.includes(kind) ? "" : "num");
 // The save's game day, 20261225 -> 2026-12-25.
 const gameDay = (n) => (n > 0 ? String(n).replace(/^(\d{4})(\d\d)(\d\d)$/, "$1-$2-$3") : "never");
 
-// --- Players ---------------------------------------------------------------
+const middleOf = (list) => { const l = [...list].sort((a, b) => a - b); return l.length ? l[Math.floor((l.length - 1) / 2)] : 0; };
+const table = (rows) => `<table><tbody>${rows.map(([k, v]) => `<tr><th>${esc(k)}</th><td class="num">${esc(v)}</td></tr>`).join("")}</tbody></table>`;
+const themeCounts = (all) => {
+	const owners = {};
+	for (const p of all) for (const t of new Set(p.owned)) owners[t] = (owners[t] || 0) + 1;
+	return Object.entries(owners).sort((a, b) => b[1] - a[1]);
+};
+
+// --- Play stats --------------------------------------------------------------
+
+// How many players are in each range of ten levels.
+function levelBands(all) {
+	const bands = {};
+	for (const p of all) { const b = Math.floor((Math.max(p.level, 1) - 1) / 10); bands[b] = (bands[b] || 0) + 1; }
+	return Object.keys(bands).map(Number).sort((a, b) => a - b).map((b) => [`Level ${b * 10 + 1} to ${b * 10 + 10}`, fmt(bands[b])]);
+}
+
+async function showStats() {
+	view.innerHTML = `<p class="loading">Loading play stats…</p>`;
+	try {
+		const all = await stats();
+		const since = (days) => all.filter((p) => Date.now() - Date.parse(p.seen) < days * 864e5).length;
+		const sum = (f) => all.reduce((n, p) => n + f(p), 0);
+		const byAd = {};
+		for (const p of all) for (const [k, n] of p.ads) byAd[k] = (byAd[k] || 0) + n;
+		const themes = themeCounts(all);
+		view.innerHTML = `
+			<div class="toolbar">
+				<h1 style="margin:0">Play stats</h1>
+				<span class="muted small">${fmt(all.length)}${all.length === LIST_MAX ? " (the newest only)" : ""}</span>
+				<span class="spacer"></span>
+				<button class="btn ghost small" id="reload" type="button">Reload</button>
+			</div>
+			<div class="notice">Only players of 14 or over who said Yes to "Share Play Stats?" are here, from version 1.44.0. So this is a part of the players, not all of them. Play Console and App Store Connect show installs.</div>
+			<div class="grid">
+				<div class="card"><h2>Overview</h2>${table([
+					["Seen in the last 24 hours", fmt(since(1))], ["Seen in the last 7 days", fmt(since(7))], ["Seen in the last 30 days", fmt(since(30))],
+					["Came back on another day", fmt(all.filter((p) => p.days > 1).length)],
+					["Middle level", fmt(middleOf(all.map((p) => p.level)))], ["Highest level", fmt(all.reduce((m, p) => Math.max(m, p.level), 0))],
+					["Signed in", fmt(all.filter((p) => p.account).length)],
+				])}</div>
+				<div class="card"><h2>Ads watched</h2>${table([
+					["Reward ads", fmt(sum((p) => p.adsRewarded))],
+					...Object.entries(byAd).sort((a, b) => b[1] - a[1]).map(([k, n]) => [`· ${adName(k)}`, fmt(n)]),
+					["Ads between levels", fmt(sum((p) => p.adsBetween))],
+				])}</div>
+				<div class="card"><h2>Levels reached</h2>${all.length ? table(levelBands(all)) : `<p class="muted">Nobody yet.</p>`}</div>
+				<div class="card"><h2>Themes unlocked</h2>${themes.length ? table(themes.map(([t, n]) => [themeName(t), fmt(n)])) : `<p class="muted">None yet.</p>`}</div>
+			</div>
+			<div class="card table-wrap" style="margin-top:16px"><table>
+				<thead><tr><th>Player</th>${STAT_COLUMNS.map(([, h, kind]) => `<th class="${td(kind)}">${esc(h)}</th>`).join("")}</tr></thead>
+				<tbody>${all.map((p) => `<tr>
+					<td><a class="name-link" href="#/stat/${encodeURIComponent(p.uid)}">${esc(label(p))}</a></td>
+					${STAT_COLUMNS.map(([k, , kind]) => `<td class="${td(kind)}">${cell(kind, p[k])}</td>`).join("")}
+				</tr>`).join("")}</tbody>
+			</table></div>
+			<p class="muted small">Newest visit first. "Since" is the day the player said Yes. Ads, sessions and days count from that day. A reinstall makes a new player.</p>`;
+		$("#reload").addEventListener("click", () => { statCache = null; showStats(); });
+	} catch (e) { failed(e); }
+}
+
+async function showStat(uid) {
+	view.innerHTML = `<p class="loading">Loading player…</p>`;
+	try {
+		const p = (await stats()).find((x) => x.uid === uid);
+		if (!p) throw new Error("No play stats for this player in the list.");
+		view.innerHTML = `
+			<div class="player-head"><h1>${esc(label(p))}</h1><span class="uid">${esc(p.uid)}</span></div>
+			<div class="grid">
+				<div class="card"><h2>Progress</h2>${table([
+					["Level", fmt(p.level)], ["Stars", fmt(p.stars)], ["Best Endless score", fmt(p.best)], ["Best streak", fmt(p.bestStreak)],
+				])}</div>
+				<div class="card"><h2>Shop</h2>${table([
+					["Coins", fmt(p.coins)], ["Themes unlocked", p.owned.map(themeName).join(", ") || "None"], ["Theme in use", themeName(p.theme)],
+				])}</div>
+				<div class="card"><h2>Ads watched</h2>${table([
+					["Reward ads", fmt(p.adsRewarded)], ...p.ads.map(([k, n]) => [`· ${adName(k)}`, fmt(n)]), ["Ads between levels", fmt(p.adsBetween)],
+				])}</div>
+				<div class="card"><h2>Visits</h2>${table([
+					["Said Yes on", gameDay(p.started)], ["Last seen", when(p.seen)], ["Sessions", fmt(p.sessions)], ["Days played", fmt(p.days)],
+					["Version", p.version], ["Phone", p.platform], ["Signed in", p.account ? "Yes" : "No"],
+				])}</div>
+			</div>
+			<p class="muted small">Read-only. This ID is random and not linked to a cloud save.</p>`;
+	} catch (e) { failed(e); }
+}
+
+// --- Players with a cloud save ---------------------------------------------
 
 async function showPlayers() {
 	view.innerHTML = `<p class="loading">Loading players…</p>`;
 	try {
 		const all = await players();
 		const since = (days) => all.filter((p) => Date.now() - Date.parse(p.saved) < days * 864e5).length;
-		const levels = all.filter((p) => p.readable).map((p) => p.level).sort((a, b) => a - b);
-		const middle = levels.length ? levels[Math.floor((levels.length - 1) / 2)] : 0;
-		const owners = {};
-		for (const p of all) for (const t of new Set(p.owned)) owners[t] = (owners[t] || 0) + 1;
-		const themes = Object.entries(owners).sort((a, b) => b[1] - a[1]);
+		const levels = all.filter((p) => p.readable).map((p) => p.level);
+		const middle = middleOf(levels);
+		const themes = themeCounts(all);
 		view.innerHTML = `
 			<div class="toolbar">
 				<h1 style="margin:0">Signed-in players</h1>
@@ -251,13 +396,13 @@ async function showPlayers() {
 				<span class="spacer"></span>
 				<button class="btn ghost small" id="reload" type="button">Reload</button>
 			</div>
-			<div class="notice">Only players who tapped Sign In are here. The game sends us nothing for anyone else, so this is not the number of players. Play Console and App Store Connect show installs.</div>
+			<div class="notice">Only players who tapped Sign In are here. One person can also be in Play Stats, under another ID, so don't add the two lists up.</div>
 			<div class="grid">
 				<div class="card"><h2>Overview</h2><table><tbody>
 					<tr><th>Saved in the last 7 days</th><td class="num">${fmt(since(7))}</td></tr>
 					<tr><th>Saved in the last 30 days</th><td class="num">${fmt(since(30))}</td></tr>
 					<tr><th>Middle level</th><td class="num">${fmt(middle)}</td></tr>
-					<tr><th>Highest level</th><td class="num">${fmt(levels[levels.length - 1])}</td></tr>
+					<tr><th>Highest level</th><td class="num">${fmt(Math.max(0, ...levels))}</td></tr>
 				</tbody></table></div>
 				<div class="card"><h2>Themes unlocked</h2>${themes.length
 					? `<table><tbody>${themes.map(([t, n]) => `<tr><th>${esc(themeName(t))}</th><td class="num">${fmt(n)}</td></tr>`).join("")}</tbody></table>`
@@ -270,7 +415,7 @@ async function showPlayers() {
 					${COLUMNS.map(([k, , kind]) => `<td class="${td(kind)}">${cell(kind, p[k])}</td>`).join("")}
 				</tr>`).join("")}</tbody>
 			</table></div>
-			<p class="muted small">Newest save first. First save is the day the player first signed in and saved, not the day they installed the game. The game doesn't count ads watched.</p>`;
+			<p class="muted small">Newest save first. First save is the day the player first signed in and saved, not the day they installed the game. Play Stats has the ads watched.</p>`;
 		$("#reload").addEventListener("click", () => { cache = null; showPlayers(); });
 	} catch (e) { failed(e); }
 }
