@@ -107,7 +107,7 @@ Do not add Bolt Bucket pages here.
   `shophand*` caches, unregister themselves and send open pages to the new site. Keep them here for a long
   time, so every browser that still has the old worker finds them. The old manifests are gone on purpose.
 - `cookies.html` and `fr/temoins.html` only say that Bolt Bucket has its own site and policy.
-- The dev panel is at https://fcg-dev.web.app/dev/boltbucket/ (private `dev-panel` repo).
+- The dev panel is at https://dev.fourcornersgames.ca/dev/boltbucket/ (private `dev-panel` repo).
 
 ## Studio-wide legal pages
 
@@ -223,5 +223,5 @@ YarnToss uses:
 
 ## Dev panels moved (2026-12-25)
 
-They live in the private `dev-panel` repo and at https://fcg-dev.web.app.
+They live in the private `dev-panel` repo and at https://dev.fourcornersgames.ca.
 `dev/` here holds only redirect stubs, so old links and bookmarks keep working.
