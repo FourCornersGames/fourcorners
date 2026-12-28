@@ -1,6 +1,7 @@
 # Four Corners Games website
 
 The studio website and the tooling shared by all our games (`tools/`).
+The standard Four Corners loading animation for Godot apps is `tools/godot/fcg_studio_intro/` (see its README).
 This file exists so every session (James's or William's) has the same context.
 
 ## Four Corners Games
