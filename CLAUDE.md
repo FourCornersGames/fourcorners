@@ -16,10 +16,10 @@ projects:
 | Project | Repo | Package |
 |---|---|---|
 | YarnToss | `YarnToss` | `ca.fourcornersgames.yarntoss` |
-| Whiskers Cafe | `Bakery` | `ca.fourcornersgames.catcafe` |
+| Whiskers Cafe | `WhiskersCafe` | `ca.fourcornersgames.catcafe` |
 | Pocket Quest | `IdleAdventure` | `ca.fourcornersgames.idleadventure` |
 | Dragon's Hoard TD | `Dragons-Hoard-TD` | not set yet |
-| Loaf Logic | `IfIFits` | `ca.fourcornersgames.ififits` |
+| Loaf Logic | `LoafLogic` | `ca.fourcornersgames.ififits` |
 | Studio website + shared tooling | `fourcorners` | - |
 | Chess Analyzer (chess.fourcornersgames.ca) | `Chess` | - (website) |
 
