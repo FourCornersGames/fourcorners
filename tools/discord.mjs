@@ -10,6 +10,19 @@
 //   node tools/discord.mjs decode <bitfield>          bitfield -> permission names
 //   node tools/discord.mjs call <METHOD> <path> [json] [--reason "..."]
 //                                                     raw API call under /api/v10 ("{guild}" in path = server id)
+//   node tools/discord.mjs export <channelId...> [--anon]
+//                                                     messages as text, oldest first (a forum: every post);
+//                                                     --anon shows players as "Member 1"... (only @Dev and bots by name)
+//   node tools/discord.mjs add-game "<Name>" <emoji> [--apply]
+//                                                     a chat channel in 🎮 Games, a channel in 🦖 Testers,
+//                                                     the role "<Name> Tester" that opens it,
+//                                                     and a game tag in #🐛bugs-and-ideas (dry run without --apply)
+//   node tools/discord.mjs retire-game "<Name>" <emoji> [--apply]
+//                                                     moves both channels to the hidden 🗄️Archive category
+//
+// Layout (since 2026-12): 🎮 Games is open to everyone. In 🦖 Testers each channel is for its
+// game's "<Game> Tester" role (given by hand), @Mod and @Honeypot. @Playtest Pings only pings.
+// Run add-game when a game first goes to testers (release checklist, Part 0).
 //
 // Changes go through `call`, e.g.
 //   node tools/discord.mjs call POST /guilds/{guild}/roles '{"name":"Playtester","permissions":"0"}'
@@ -83,12 +96,12 @@ export async function guild() {
 	return (guildId = gs[0].id);
 }
 
-async function getRoles() {
+export async function getRoles() {
 	const roles = await api('GET', `/guilds/${await guild()}/roles`);
 	return roles.sort((a, b) => b.position - a.position);
 }
 
-async function getChannels() {
+export async function getChannels() {
 	return api('GET', `/guilds/${await guild()}/channels`);
 }
 
@@ -155,6 +168,190 @@ async function printMembers() {
 	}
 }
 
+// --- Messages export ----------------------------------------------------------
+
+async function messages(channelId) {
+	const all = [];
+	let before = '';
+	for (;;) {
+		const page = await api('GET', `/channels/${channelId}/messages?limit=100${before && `&before=${before}`}`);
+		all.push(...page);
+		if (page.length < 100) break;
+		before = page[page.length - 1].id;
+	}
+	return all.reverse();
+}
+
+// With --anon, members who are not @Dev and not bots show as "Member 1", "Member 2"...
+// (studio rule: no players' real names in our own exports).
+const anon = { on: false, keep: new Set(), names: new Map() };
+function author(u) {
+	const name = u.global_name || u.username;
+	if (!anon.on || u.bot || anon.keep.has(u.id)) return name;
+	if (!anon.names.has(u.id)) anon.names.set(u.id, `Member ${anon.names.size + 1}`);
+	return anon.names.get(u.id);
+}
+
+async function startAnon() {
+	const dev = (await getRoles()).find((r) => r.name === 'Dev');
+	let after = '0';
+	for (;;) {
+		const page = await api('GET', `/guilds/${await guild()}/members?limit=1000&after=${after}`);
+		for (const m of page) if (dev && m.roles.includes(dev.id)) anon.keep.add(m.user.id);
+		if (page.length < 1000) break;
+		after = page[page.length - 1].user.id;
+	}
+	anon.on = true;
+}
+
+function fmtMessage(m) {
+	const when = m.timestamp.slice(0, 16).replace('T', ' ');
+	const who = author(m.author);
+	const extra = [
+		...(m.attachments || []).map((a) => `[file: ${a.filename}]`),
+		m.embeds?.length ? `[${m.embeds.length} embed(s)]` : '',
+	].filter(Boolean).join(' ');
+	return `[${when}] ${who}: ${m.content}${extra ? ' ' + extra : ''}`;
+}
+
+// Every post in a forum: the open ones and the archived ones.
+async function forumThreads(forum) {
+	const active = (await api('GET', `/guilds/${await guild()}/threads/active`)).threads.filter((t) => t.parent_id === forum.id);
+	const archived = [];
+	let before = '';
+	for (;;) {
+		const page = await api('GET', `/channels/${forum.id}/threads/archived/public?limit=100${before && `&before=${encodeURIComponent(before)}`}`);
+		archived.push(...page.threads);
+		if (!page.has_more || !page.threads.length) break;
+		before = page.threads[page.threads.length - 1].thread_metadata.archive_timestamp;
+	}
+	const seen = new Set();
+	return [...active, ...archived].filter((t) => !seen.has(t.id) && seen.add(t.id)).sort((a, b) => (a.id < b.id ? -1 : 1));
+}
+
+export async function exportChannel(channelId) {
+	const ch = await api('GET', `/channels/${channelId}`);
+	const out = [`# #${ch.name} (${CHANNEL_TYPES[ch.type] ?? ch.type}, ${ch.id})`];
+	if (ch.type === 15 || ch.type === 16) {
+		const tagName = Object.fromEntries((ch.available_tags || []).map((t) => [t.id, t.name]));
+		for (const t of await forumThreads(ch)) {
+			const tags = (t.applied_tags || []).map((id) => tagName[id] ?? id);
+			const state = t.thread_metadata?.locked ? 'locked' : t.thread_metadata?.archived ? 'closed' : 'open';
+			out.push('', `## ${t.name}  (${state}${tags.length ? `; tags: ${tags.join(', ')}` : ''})`);
+			for (const m of await messages(t.id)) out.push(fmtMessage(m));
+		}
+	} else {
+		for (const m of await messages(ch.id)) out.push(fmtMessage(m));
+	}
+	return out.join('\n');
+}
+
+// --- Game channels ------------------------------------------------------------
+
+export const LAYOUT = {
+	games: '🎮 Games', testers: '🦖 Testers', archive: '🗄️Archive',
+	forum: '🐛bugs-and-ideas', pingRole: 'Playtest Pings', modRole: 'Mod', honeypotRole: 'Honeypot',
+};
+
+export const slug = (name) => name.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+export const gameChannelName = (name, emoji) => `${emoji}${slug(name)}`;
+export const testerChannelName = (name, emoji) => `${emoji}${slug(name)}-testers`;
+export const testerRoleName = (name) => `${name} Tester`;
+
+const cat = (channels, name) => channels.find((c) => c.type === 4 && c.name === name);
+const inCat = (channels, parent, name) => parent && channels.find((c) => c.parent_id === parent.id && c.name === name);
+const ow = (o) => ({ id: o.id, type: o.type, allow: o.allow, deny: o.deny });
+
+// Steps print as bullets; `do` runs only with --apply and looks the server up again first.
+export async function runSteps(steps, apply) {
+	if (!steps.length) return console.log('Nothing to do.');
+	for (const s of steps) {
+		console.log(`- ${s.desc}`);
+		if (apply) await s.do();
+	}
+	console.log(apply ? '\nDone.' : '\nDry run: nothing changed. Add --apply to make these changes.');
+}
+
+async function needCat(name) {
+	const c = cat(await getChannels(), name);
+	if (!c) throw new Error(`category "${name}" is missing`);
+	return c;
+}
+
+export async function addGameSteps(name, emoji, channels = null, roles = null) {
+	channels ??= await getChannels();
+	roles ??= await getRoles();
+	const steps = [];
+	const g = await guild();
+	const chat = gameChannelName(name, emoji), test = testerChannelName(name, emoji);
+	if (!inCat(channels, cat(channels, LAYOUT.games), chat)) steps.push({
+		desc: `Create text channel #${chat} in ${LAYOUT.games} (open to everyone)`,
+		do: async () => {
+			const parent = await needCat(LAYOUT.games);
+			await api('POST', `/guilds/${g}/channels`, {
+				name: chat, type: 0, parent_id: parent.id, topic: `Chat about ${name}. Bugs and ideas go in #${LAYOUT.forum}.`,
+				permission_overwrites: (parent.permission_overwrites || []).map(ow),
+			}, `add-game ${name}`);
+		},
+	});
+	const roleName = testerRoleName(name);
+	if (!roles.some((r) => r.name === roleName)) steps.push({
+		desc: `Create the role @${roleName} (no permissions; give it by hand to ${name} testers)`,
+		do: () => api('POST', `/guilds/${g}/roles`, { name: roleName, permissions: '0' }, `add-game ${name}`),
+	});
+	if (!inCat(channels, cat(channels, LAYOUT.testers), test)) steps.push({
+		desc: `Create text channel #${test} in ${LAYOUT.testers} (@${roleName}, @${LAYOUT.modRole} and @${LAYOUT.honeypotRole} only)`,
+		do: async () => {
+			const parent = await needCat(LAYOUT.testers);
+			const role = (await getRoles()).find((r) => r.name === roleName);
+			if (!role) throw new Error(`role @${roleName} is missing`);
+			await api('POST', `/guilds/${g}/channels`, {
+				name: test, type: 0, parent_id: parent.id, topic: `${name} testing: builds, feedback and test notes.`,
+				permission_overwrites: [...(parent.permission_overwrites || []).map(ow), { id: role.id, type: 0, allow: bits(['VIEW_CHANNEL']), deny: '0' }],
+			}, `add-game ${name}`);
+		},
+	});
+	const forum = inCat(channels, cat(channels, LAYOUT.games), LAYOUT.forum);
+	if (!forum?.available_tags?.some((t) => t.name === name)) steps.push({
+		desc: `Add the tag "${emoji} ${name}" to #${LAYOUT.forum}`,
+		do: async () => {
+			const f = inCat(await getChannels(), await needCat(LAYOUT.games), LAYOUT.forum);
+			if (!f) throw new Error(`#${LAYOUT.forum} is missing`);
+			if (f.available_tags.length >= 20) throw new Error('the forum already has 20 tags (the Discord limit)');
+			const tags = f.available_tags.map(({ id, name, moderated, emoji_id, emoji_name }) => ({ id, name, moderated, emoji_id, emoji_name }));
+			await api('PATCH', `/channels/${f.id}`, { available_tags: [...tags, { name, emoji_name: emoji }] }, `add-game ${name}`);
+		},
+	});
+	return steps;
+}
+
+export async function retireGameSteps(name, emoji) {
+	const channels = await getChannels();
+	const g = await guild();
+	const steps = [];
+	if (!cat(channels, LAYOUT.archive)) steps.push({
+		desc: `Create the hidden category ${LAYOUT.archive} (Jay and Will only)`,
+		do: async () => {
+			const everyone = g; // the @everyone role id is the server id
+			await api('POST', `/guilds/${g}/channels`, {
+				name: LAYOUT.archive, type: 4, permission_overwrites: [{ id: everyone, type: 0, allow: '0', deny: bits(['VIEW_CHANNEL']) }],
+			}, `retire-game ${name}`);
+		},
+	});
+	for (const [catName, chName] of [[LAYOUT.games, gameChannelName(name, emoji)], [LAYOUT.testers, testerChannelName(name, emoji)]]) {
+		const ch = inCat(channels, cat(channels, catName), chName);
+		if (!ch) continue;
+		steps.push({
+			desc: `Move #${chName} to ${LAYOUT.archive} (hidden; its history stays)`,
+			do: async () => {
+				const a = await needCat(LAYOUT.archive);
+				await api('PATCH', `/channels/${ch.id}`, { parent_id: a.id, permission_overwrites: (a.permission_overwrites || []).map(ow) }, `retire-game ${name}`);
+			},
+		});
+	}
+	return steps;
+}
+
 async function main(argv) {
 	const [cmd, ...args] = argv;
 	switch (cmd) {
@@ -182,21 +379,41 @@ async function main(argv) {
 			console.log(out === null ? 'ok (no content)' : JSON.stringify(out, null, 2));
 			break;
 		}
+		case 'export': {
+			const ids = args.filter((a) => a !== '--anon');
+			if (!ids.length) throw new Error('usage: export <channelId...> [--anon]');
+			if (args.includes('--anon')) await startAnon();
+			for (const id of ids) console.log(await exportChannel(id), '\n');
+			break;
+		}
+		case 'add-game':
+		case 'retire-game': {
+			const apply = args.includes('--apply');
+			const [name, emoji] = args.filter((a) => a !== '--apply');
+			if (!name || !emoji) throw new Error(`usage: ${cmd} "<Name>" <emoji> [--apply]`);
+			await runSteps(cmd === 'add-game' ? await addGameSteps(name, emoji) : await retireGameSteps(name, emoji), apply);
+			if (cmd === 'add-game') console.log(`\nBy hand: give @${testerRoleName(name)} to the ${name} testers, and add ${name} to #📖faq if it lists the games.`);
+			break;
+		}
 		default:
-			console.log('usage: node tools/discord.mjs guilds|overview|roles|channels|members|bits|decode|call  (see header)');
+			console.log('usage: node tools/discord.mjs guilds|overview|roles|channels|members|bits|decode|call|export|add-game|retire-game  (see header)');
 			process.exitCode = cmd ? 1 : 0;
 	}
 }
 
+// Run main only when started directly (not when imported). pathToFileURL makes this work on Windows too.
+const { pathToFileURL } = await import('node:url');
+const isMain = !!process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+
 // Node's fetch ignores HTTPS_PROXY unless NODE_USE_ENV_PROXY=1 (Node >= 22.21).
 // Behind a proxy (Claude cloud sessions), re-run ourselves with it set.
-if (import.meta.url === `file://${process.argv[1]}` && process.env.HTTPS_PROXY && !process.env.NODE_USE_ENV_PROXY) {
+if (isMain && process.env.HTTPS_PROXY && !process.env.NODE_USE_ENV_PROXY) {
 	const { spawnSync } = await import('node:child_process');
 	const r = spawnSync(process.execPath, process.argv.slice(1), {
 		stdio: 'inherit',
 		env: { ...process.env, NODE_USE_ENV_PROXY: '1', NODE_NO_WARNINGS: '1' },
 	});
 	process.exit(r.status ?? 1);
-} else if (import.meta.url === `file://${process.argv[1]}`) {
+} else if (isMain) {
 	main(process.argv.slice(2)).catch((e) => { console.error(e.message); process.exit(1); });
 }

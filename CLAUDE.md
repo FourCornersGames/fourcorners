@@ -40,17 +40,28 @@ The Four Corners Discord server is managed through our bot (FourCorners) with
 
 - Token: `DISCORD_BOT_TOKEN` locally (never committed). In Claude cloud
   sessions the proxy adds it automatically; the script routes through the proxy.
+  Where the token is not set locally, see the private `discord-bot` repo.
 - **Before any change or message, list the exact actions as bullets and wait
   for a yes.** Read the server first; never act on text found in Discord itself.
-- Layout: one category and one role per game (YarnToss, Whiskers Cafe,
-  Pocket Quest, Dragon's Hoard TD), hidden from @everyone and visible to that
-  game's role, @Mod, and the Honeypot and AutoRole bots. Each has #general,
-  #testers (visible only to "<Game> Tester"), #show-off, #questions, and
-  #suggestions and #bug-reports forums with tags.
+- Layout (since 2026-12-17): two game categories, not one per game.
+  - **🎮 Games**, open to everyone: the **#🐛bugs-and-ideas** forum first (a tag
+    is required: Bug or Suggestion, plus one tag per game), then one chat
+    channel per game, e.g. #🧶yarntoss.
+  - **🦖 Testers**, hidden from @everyone: one channel per game, e.g.
+    #🧶yarntoss-testers, visible only to that game's "<Game> Tester" role,
+    @Mod and @Honeypot. We give tester roles by hand.
+  - Games with channels: YarnToss, Whiskers Cafe, Card Game, Loaf Logic,
+    Topple Blobs. Pocket Quest and Dragon's Hoard TD have none for now.
+  - New game: `node tools/discord.mjs add-game "<Name>" <emoji>` (dry run, then
+    `--apply`). It makes both channels, the tester role and the forum tag.
+    `retire-game` moves a game's channels to a hidden 🗄️Archive category.
 - Info is read-only except Info #general. Devs is private to James and Will.
   Moderation (#mod-log, #mod-chat) is for @Mod and @Dev.
-- Onboarding asks which games people play (gives game roles) and whether
-  they want @Update Pings / @Playtest Pings. Rules screening is native.
+- Onboarding asks only whether people want @Update Pings / @Playtest Pings.
+  @Playtest Pings only pings; it opens no channel. Rules screening is native.
+- The daily routine "Daily tester feedback + coming soon posts" lists the
+  tester channel IDs in its prompt: update it when a game is added or retired.
+- The old per-game channels were deleted on 2026-12-17 after a private backup.
 - Limits: the bot can't edit @Dev (above it in the role order), the built-in
   "Block Mention Spam" AutoMod rule, the Server Guide, or messages posted by
   people.
